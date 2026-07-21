@@ -49,6 +49,7 @@ profile :glycin:bwrap flags=(attach_disconnected) {
   deny owner @{HOME}/.*/** rw,
   deny owner /tmp/*/** w,
   deny /opt/*/** rw,
+  deny @{run}/user/@{uid}/psd/** rw,
   deny @{sys}/devices/system/** r,
   deny /dev/shm/** rw,
   deny /dev/dri/* rw,
