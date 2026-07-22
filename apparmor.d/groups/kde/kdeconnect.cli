@@ -1,0 +1,23 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{bin}/kdeconnect-cli
+profile kdeconnect.cli @{exec_path} {
+  include <abstractions/base>
+  include <abstractions/bus-session>
+  include <abstractions/consoles>
+  include <abstractions/qt>
+
+  @{exec_path} mr,
+
+  @{PROC}/sys/kernel/random/boot_id r,
+
+  include if exists <local/kdeconnect.cli>
+}
+
+# vim:syntax=apparmor
