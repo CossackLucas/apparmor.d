@@ -13,6 +13,15 @@ profile plasma-shutdown @{exec_path} {
   include <abstractions/bus-system>
   include <abstractions/qt>
 
+  dbus send bus=system path=/org/freedesktop/login1
+       interface=org.freedesktop.login1.Manager
+       member={CanHibernate,CanHybridSleep,CanPowerOff,CanReboot,CanSuspend,CanSuspendThenHibernate}
+       peer=(name=org.freedesktop.login1, label="@{p_systemd_logind}"),
+  dbus send bus=system path=/org/freedesktop/login1
+       interface=org.freedesktop.login1.Manager
+       member=Reboot
+       peer=(name=org.freedesktop.login1, label="@{p_systemd_logind}"),
+
   @{exec_path} mr,
 
   #aa:exec plasma-fallback-session-save
