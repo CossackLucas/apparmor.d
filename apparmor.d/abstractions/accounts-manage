@@ -1,0 +1,25 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2021 Canonical Ltd
+# Copyright (C) 2025 Alexandre Pujol <alexandre@pujol.io>
+# SPDX-License-Identifier: GPL-2.0-only
+
+# Allow communication with accounts-daemon. This one allows to add, modify and delete accounts
+
+  abi <abi/5.0>,
+
+  include <abstractions/accounts-observe>
+
+  dbus send bus=system path=/org/freedesktop/Accounts
+       interface=org.freedesktop.Accounts
+       member={CreateUser,DeleteUser}
+       peer=(name=org.freedesktop.Accounts, label="@{p_accounts_daemon}"),
+
+  # ToDo: Limit to 1000+?
+  dbus send bus=system path=/org/freedesktop/Accounts/User@{int}
+       interface=org.freedesktop.Accounts.User
+       member={SetAccountType,SetEmail,SetPassword,SetRealName,SetUserName}
+       peer=(name=org.freedesktop.Accounts, label="@{p_accounts_daemon}"),
+
+  include if exists <abstractions/accounts-manage.d>
+
+# vim:syntax=apparmor
