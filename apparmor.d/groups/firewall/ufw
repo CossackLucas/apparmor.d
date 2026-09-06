@@ -58,6 +58,9 @@ profile ufw @{exec_path} flags=(attach_disconnected) {
   @{PROC}/sys/net/ipv{4,6}/** r,
   @{PROC}/sys/kernel/modprobe r,
 
+  # Inherit Silencer
+  deny /dev/dri/renderD* rw,
+
   profile kmod flags=(attach_disconnected) {
     include <abstractions/base>
     include <abstractions/app/kmod>
