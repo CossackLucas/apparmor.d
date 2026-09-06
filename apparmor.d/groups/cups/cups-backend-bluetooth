@@ -7,7 +7,7 @@ abi <abi/5.0>,
 include <tunables/global>
 
 @{exec_path} = @{lib}/cups/backend/bluetooth
-profile cups-backend-bluetooth @{exec_path} {
+profile cups-backend-bluetooth @{exec_path} flags=(attach_disconnected) {
   include <abstractions/base>
   include <abstractions/bus-system>
   include <abstractions/cups-backend>
@@ -15,7 +15,7 @@ profile cups-backend-bluetooth @{exec_path} {
   dbus send bus=system path=/
        interface=org.bluez.Manager
        member=DefaultAdapter
-       peer=(name=org.bluez, label=bluetoothd),
+       peer=(name=org.bluez, label="@{p_bluetoothd}"),
 
   @{exec_path} mr,
 
