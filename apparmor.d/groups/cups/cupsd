@@ -17,6 +17,7 @@ profile cupsd @{exec_path} flags=(attach_disconnected) {
   include <abstractions/bus/system/org.freedesktop.ColorManager>
   include <abstractions/cups-backend>
   include <abstractions/nameservice-strict>
+  include <abstractions/network/netlink>
   include <abstractions/python>
 
   capability audit_write,
