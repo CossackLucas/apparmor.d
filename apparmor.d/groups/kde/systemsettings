@@ -4,6 +4,7 @@
 
 # !!! warning "TODO"
 #
+<<<<<<< HEAD
 #     1) In depth check for user's ICC profiles
 #     2) Cameras, touchscreens and drawing tablets weren't tested
 #     3) Game controllers tests were limited
@@ -11,6 +12,8 @@
 #     5) Adding avatars by user
 #     6) Choosing autorun and user scripts dirs.
 #     7) Proper introduction of backup system
+#     8) Test different wallets than kwallet
+#     9) Test downloaded krunner plugins
 
 abi <abi/5.0>,
 
@@ -24,6 +27,7 @@ profile systemsettings @{exec_path} flags=(attach_disconnected,mediate_deleted) 
   include <abstractions/accounts-manage>
   include <abstractions/audio-client>
   include <abstractions/bus/system/org.freedesktop.Avahi.Server>
+  include <abstractions/bus/system/org.freedesktop.timedate1>
   include <abstractions/bus/system/org.freedesktop.UDisks2>
   include <abstractions/bus/system/org.freedesktop.UPower>
   include <abstractions/cgroup-limits>
@@ -31,6 +35,7 @@ profile systemsettings @{exec_path} flags=(attach_disconnected,mediate_deleted) 
   include <abstractions/cups-client>
   include <abstractions/dconf-write>
   include <abstractions/ibus-strict>
+  include <abstractions/journal-read>
   include <abstractions/kde-export-settings>
   include <abstractions/kde-sonnet>
   include <abstractions/nameservice-strict>
@@ -42,7 +47,10 @@ profile systemsettings @{exec_path} flags=(attach_disconnected,mediate_deleted) 
   include <abstractions/udev/input>
   include <abstractions/udev/usb>
 
+  network netlink dgram,
+
   signal send set=term peer=kioworker,
+  signal send set=kill peer=plasma-discover,
 
   #aa:dbus own bus=session name=org.kde.internal.KSettingsWidget_kcm_networkmanagement
   #aa:dbus own bus=session name=org.kde.systemsettings
@@ -85,10 +93,14 @@ profile systemsettings @{exec_path} flags=(attach_disconnected,mediate_deleted) 
   @{bin}/gsettings                         rPx,
   @{bin}/kaccess                           rPx,
   @{bin}/kcminit                           rPx,
+  @{bin}/kcmshell6                         rPx,
   @{bin}/kde_wacom_tabletfinder            rPx, # ToDo: not able to test it!
   @{bin}/khelpcenter                       rPUx,
+  @{bin}/krunner-plugininstaller           rPx,
   @{bin}/kup-daemon                        rPUx,
   @{bin}/kup-filedigger                    rPUx,
+  @{bin}/kwalletmanager{5,6}               rPx,
+  @{bin}/localectl                         rPx,
   @{bin}/lsblk                             rPx,
   @{bin}/lspci                             rPx,
   @{bin}/lscpu                             rPx,
@@ -127,6 +139,7 @@ profile systemsettings @{exec_path} flags=(attach_disconnected,mediate_deleted) 
   /usr/share/i18n/locales/{,*} r,
   /usr/share/iproute2/group r,
   /usr/share/iso-codes/json/*.json r,
+  /usr/share/flatpak/remotes.d/{,*} r,
   /usr/share/kcm_networkmanagement/{,**} r,
   /usr/share/kcm_recentFiles/{,**} r,
   /usr/share/kcmkeys/{,*.kksrc} r,
@@ -144,10 +157,12 @@ profile systemsettings @{exec_path} flags=(attach_disconnected,mediate_deleted) 
   /usr/share/sddm/themes/{,**} r,
   /usr/share/solid/{,**} r,
   /usr/share/thumbnailers/{,**} r,
+  /usr/share/timezonefiles/timezones.json r,
   /usr/share/wacomtablet/images/{,*} r,
   /usr/share/wallpapers/{,**} r,
 
   /etc/exports r,
+  /etc/flatpak/remotes.d/{,*} r,
   /etc/fstab r,
   /etc/ImageMagick-@{int}/{,*.xml} r,
   /etc/OpenCL/vendors/{,*} r,
@@ -165,6 +180,7 @@ profile systemsettings @{exec_path} flags=(attach_disconnected,mediate_deleted) 
 
   /var/cache/cracklib/cracklib_dict.* r,
   /var/lib/AccountsService/icons/* r,
+  /var/lib/flatpak/app/{,**} r,
   /var/lib/flatpak/repo/{,**} r,
 
   owner @{HOME}/.face r,
@@ -177,6 +193,10 @@ profile systemsettings @{exec_path} flags=(attach_disconnected,mediate_deleted) 
   owner @{user_cache_dirs}/[kK]*/** rwlk -> @{user_cache_dirs}/[kK]*/**,
   owner @{user_cache_dirs}/plasma*/{,**} r,
   owner @{user_cache_dirs}/plasma* rw,
+  owner @{user_cache_dirs}/flatpak/system-cache/ r,
+  owner @{user_cache_dirs}/plasma_engine_potd/{,*} rw,
+  owner @{user_cache_dirs}/org.kde.ki18n/{,**} rw,
+  owner @{user_cache_dirs}/QtLocation/{,**} rw,
 
   owner @{user_config_dirs}/[kK]* rwlk -> @{user_config_dirs}/#@{int},
   owner @{user_config_dirs}/[kK]*/ rw,
@@ -185,6 +205,7 @@ profile systemsettings @{exec_path} flags=(attach_disconnected,mediate_deleted) 
   owner @{user_config_dirs}/*rc r,
   owner @{user_config_dirs}/autostart/ rw,
   owner @{user_config_dirs}/autostart/* rwlk -> @{user_config_dirs}/autostart/#@{int},
+  owner @{user_config_dirs}/baloofilerc@{atomic} rwlk -> @{user_config_dirs}/#@{int},
   owner @{user_config_dirs}/baloofileinformationrc@{atomic} rwlk -> @{user_config_dirs}/#@{int},
   owner @{user_config_dirs}/device_automounter_kcmrc.lock rwk,
   owner @{user_config_dirs}/discoverrc@{atomic} rwlk -> @{user_config_dirs}/#@{int},
@@ -193,11 +214,13 @@ profile systemsettings @{exec_path} flags=(attach_disconnected,mediate_deleted) 
   owner @{user_config_dirs}/libaccounts-glib/ rw,
   owner @{user_config_dirs}/libaccounts-glib/accounts.db{,-shm,-wal,-journal} rwk,
   owner @{user_config_dirs}/plasma*/{,**} r,
+  owner @{user_config_dirs}/plasma-localerc@{atomic} rwlk -> @{user_config_dirs}/#@{int},
   owner @{user_config_dirs}/plasma-workspace/{,*/} w,
   owner @{user_config_dirs}/plasmakeyboardrc@{atomic} rwlk -> @{user_config_dirs}/#@{int},
   owner @{user_config_dirs}/plasmaparc@{atomic} rwlk -> @{user_config_dirs}/#@{int},
   owner @{user_config_dirs}/PlasmaDiscoverUpdates@{atomic} rwlk -> @{user_config_dirs}/#@{int},
   owner @{user_config_dirs}/plasmarc@{atomic} rwlk -> @{user_config_dirs}/#@{int},
+  owner @{user_config_dirs}/PlasmaUserFeedback@{atomic} rwlk -> @{user_config_dirs}/#@{int},
   owner @{user_config_dirs}/powerdevilrc@{atomic} rwlk -> @{user_config_dirs}/#@{int},
   owner @{user_config_dirs}/qtvirtualkeyboard/ w,
   owner @{user_config_dirs}/user-dirs.dirs@{atomic} rwlk -> @{user_config_dirs}/#@{int},
@@ -207,12 +230,19 @@ profile systemsettings @{exec_path} flags=(attach_disconnected,mediate_deleted) 
   owner @{user_share_dirs}/[kK]* rwlk -> @{user_share_dirs}/#@{int},
   owner @{user_share_dirs}/[kK]*/ rw,
   owner @{user_share_dirs}/[kK]*/** rwlk -> @{user_share_dirs}/[kK]*/**,
-  owner @{user_share_dirs}/baloo/index r,
+  owner @{user_share_dirs}/baloo/index rw,
+  owner @{user_share_dirs}/baloo/index-lock rwk,
+  owner @{user_share_dirs}/flatpak/app/{,*/} r,
+  owner @{user_share_dirs}/flatpak/app/*/@{arch}/ r,
+  owner @{user_share_dirs}/flatpak/app/*/@{arch}/*/@{hex64}/deploy r,
+  owner @{user_share_dirs}/flatpak/overrides/* rwlk -> @{user_share_dirs}/flatpak/overrides/#@{int},
+  owner @{user_share_dirs}/flatpak/repo/{,**} r,
   owner @{user_share_dirs}/user-places.xbel r,
   owner @{user_share_dirs}/wallpapers/{,**} r,
 
   owner @{user_state_dirs}/kinfocenterstaterc@{atomic} rwlk -> @{user_state_dirs}/#@{int},
   owner @{user_state_dirs}/kiostaterc r,
+  owner @{user_state_dirs}/UserFeedback.org.kde.systemsettings@{atomic} rwlk -> @{user_state_dirs}/#@{int},
 
   owner @{tmp}/dep-@{hex6}.d rw,
   owner @{tmp}/systemsettings.@{rand6} rw,
@@ -223,14 +253,25 @@ profile systemsettings @{exec_path} flags=(attach_disconnected,mediate_deleted) 
   owner @{run}/user/@{uid}/#@{int} rw,
   owner @{run}/user/@{uid}/systemsettings@{rand6}.@{int}.kioworker.socket rwl -> @{run}/user/@{uid}/#@{int},
 
+  @{run}/udev/data/+acpi:* r,             # Exposes ACPI objects (power buttons, batteries, thermal)
   @{run}/udev/data/+dmi:* r,              # for motherboard info
   @{run}/udev/data/+drm:card@{int}-* r,   # For screen outputs
+  @{run}/udev/data/+leds:* r,             # Identifies all LEDs (keyboard, mouse, etc.)
   @{run}/udev/data/+pci:* r,              # Identifies all PCI devices (CPU, GPU, Network, Disks, USB, etc.)
+  @{run}/udev/data/+platform:* r,         # Identifies onboard devices (laptop/board model, power controllers, thermal sensors)
+  @{run}/udev/data/c81:@{int}  r,         # For video4linux
+  @{run}/udev/data/c@{dynamic}:@{int} r,  # For dynamic assignment range 234 to 254, 384 to 511
+  @{run}/udev/data/c1:@{int} r,           # For RAM disk
+  @{run}/udev/data/c10:@{int} r,          # For non-serial mice, misc features
+  @{run}/udev/data/c202:@{int} r,         # CPU model-specific registers
   @{run}/udev/data/b24[0-9]:@{int} r,     # for dynamic assignment range 240
   @{run}/udev/data/b25[0-4]:@{int} r,     #                           to 254
   @{run}/udev/data/b259:@{int} r,         # Block Extended Major
-  @{run}/udev/data/c81:@{int}  r,         # For video4linux
-  @{run}/udev/data/c@{dynamic}:@{int} r,  # For dynamic assignment range 234 to 254, 384 to 511
+  @{run}/udev/data/c29:@{int} r,          # For CD-ROM
+  @{run}/udev/data/c4:@{int}   r,         # for /dev/tty[0-9]*
+  @{run}/udev/data/c5:@{int} r,           # for /dev/tty, /dev/console, /dev/ptmx
+  @{run}/udev/data/c7:@{int} r,           # For Virtual console capture devices
+  @{run}/udev/data/c89:@{int}  r,         # For I2C bus interface
   @{run}/udev/data/n@{int} r,             # For network interfaces
 
   @{sys}/ r,
