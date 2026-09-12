@@ -42,6 +42,7 @@ profile kded @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   ptrace read,
 
   signal send set=hup peer=xsettingsd,
+  signal send set=kill peer=gtk3_preview,
   signal send set=term peer=kioworker,
 
   # Owned by KDE
@@ -77,6 +78,7 @@ profile kded @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   #aa:dbus talk bus=system name=org.freedesktop.NetworkManager label=NetworkManager
   #aa:dbus talk bus=system name=org.freedesktop.PackageKit path=/** label=packagekitd
   #aa:dbus talk bus=system name=org.freedesktop.PolicyKit1 label="@{p_polkitd}"
+  #aa:dbus talk bus=system name=org.kde.kded.smart path=/ interface+=org.kde.kf[56]auth label=kauth-kded-smart-helper
 
   #aa:dbus talk bus=session name=org.freedesktop.systemd1 label="@{p_systemd_user}"
   #aa:dbus talk bus=session name=org.kde.ActivityManager path=/ActivityManager{,**} label=kactivitymanagerd
@@ -86,15 +88,10 @@ profile kded @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   #aa:dbus talk bus=session name=org.kde.KWin label=kwin_wayland
   #aa:dbus talk bus=session name=org.kde.NightColor path=/ColorCorrect label="{kwin_wayland,kwin_x11}"
 
-  dbus receive bus=system path=/
-       interface=org.kde.kf[56]auth
-       member=remoteSignal
-       peer=(name=@{busname}, label=kauth-kded-smart-helper),
-
-  dbus send bus=system path=/
-       interface=org.kde.kf[56]auth
-       member=performAction
-       peer=(name="{@{busname},org.kde.kded.smart}", label=kauth-kded-smart-helper),
+  #dbus receive bus=system path=/org/freedesktop
+       #interface=org.freedesktop.DBus.ObjectManager
+       #member=InterfacesAdded
+       #peer=(name=@{busname}, label=NetworkManager),
 
   @{exec_path} mrix,
 
@@ -113,10 +110,10 @@ profile kded @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   @{lib}/drkonqi            rPx,
   @{lib}/plasma-setup-xwayland rPx,
 
-  @{lib}/gtk3_preview                      rPx,
-  @{lib}/{,@{multiarch}/}utempter/utempter rPx,
+  #aa:exec gtk3_preview
   #aa:exec kconf_update
   #aa:exec kioworker
+  #aa:exec utempter
 
   #aa:only ubuntu
   /usr/share/apport/apport-checkreports Px,
@@ -196,6 +193,7 @@ profile kded @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   owner @{user_share_dirs}/kscreen/{,**} rwl,
   owner @{user_share_dirs}/kservices{5,6}/{,**} r,
   owner @{user_share_dirs}/ktp/cache.db rwk,
+  owner @{user_share_dirs}/plasma/look-and-feel/** r,
   owner @{user_share_dirs}/remoteview/ r,
   owner @{user_share_dirs}/services5/{,**} r,
   owner @{user_share_dirs}/user-places.xbel r,
