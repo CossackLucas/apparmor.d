@@ -1,0 +1,194 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path}  = @{lib}/kpmcore_externalcommand
+@{exec_path} += @{lib}/@{multiarch}/libexec/kpmcore_externalcommand
+profile partitionmanager-helper @{exec_path} flags=(attach_disconnected) {
+  include <abstractions/base>
+  include <abstractions/bus-system>
+  include <abstractions/bus/system/org.freedesktop.PolicyKit1>
+  include <abstractions/disks-write>
+  include <abstractions/qt>
+
+  capability dac_override,
+  capability dac_read_search,
+  capability net_admin,
+  capability sys_admin,
+
+  #aa:dbus own bus=system name=org.kde.kpmcore.helperinterface path=/Helper
+
+  dbus receive bus=system path=/Helper
+       interface=org.kde.kpmcore.externalcommand
+       member={CopyFileData,ReadData,RunCommand,WriteData,WriteFstab}
+       peer=(name=@{busname}, label=partitionmanager),
+  dbus send bus=system path=/Helper
+       interface=org.kde.kpmcore.externalcommand
+       member={progress,report}
+       peer=(name=org.freedesktop.DBus, label=partitionmanager),
+
+  @{exec_path} mr,
+
+  @{sbin}/blkid      Px,
+  @{sbin}/blockdev   Px,
+  @{bin}/chmod      rix,
+  @{sbin}/cryptsetup Px,
+  @{sbin}/dmsetup    Px,
+  @{bin}/lsblk       Px,
+  @{sbin}/lvm        Px,
+  @{bin}/mount     mrCx -> mount,
+  @{sbin}/smartctl   Px,
+  @{bin}/udevadm     Cx -> udevadm,
+  @{bin}/umount    mrCx -> umount,
+
+  #aa:only apt
+  @{bin}/btrfs       Px, #aa:lint ignore=sbin
+  @{bin}/btrfstune   Px, #aa:lint ignore=sbin
+  @{bin}/partx      rix, #aa:lint ignore=sbin
+
+  #aa:exclude apt
+  @{sbin}/btrfs      Px,
+  @{sbin}/btrfstune  Px,
+  @{sbin}/partx     rix,
+
+  @{sbin}/bcachefs   PUx,
+  @{sbin}/debugfs.ocfs2 PUx,
+  @{sbin}/debugreiserfs PUx,
+  @{sbin}/dumpe2fs   Px,
+  @{sbin}/e2fsck     Px,
+  @{sbin}/e2label    Px,
+  @{sbin}/exfatfsck  PUx,
+  @{sbin}/exfatlabel PUx,
+  @{sbin}/fatlabel   Px,
+  @{sbin}/fatresize  Px,
+  @{sbin}/fsck.exfat PUx,
+  @{sbin}/fsck.f2fs  PUx,
+  @{sbin}/fsck.fat   Px,
+  @{sbin}/fsck.hfsplus PUx,
+  @{sbin}/fsck.jfs   PUx,
+  @{sbin}/fsck.minix PUx,
+  @{sbin}/fsck.ocfs2 PUx,
+  @{bin}/hformat     PUx,
+  @{sbin}/jfs_debugfs PUx,
+  @{sbin}/jfs_tune   PUx,
+  @{sbin}/mke2fs     Px,
+  @{sbin}/mkexfatfs  PUx,
+  @{sbin}/mkfs.btrfs Px,
+  @{sbin}/mkfs.exfat PUx,
+  @{sbin}/mkfs.ext2  Px,
+  @{sbin}/mkfs.ext3  Px,
+  @{sbin}/mkfs.ext4  Px,
+  @{sbin}/mkfs.f2fs  PUx,
+  @{sbin}/mkfs.fat   Px,
+  @{sbin}/mkfs.hfsplus PUx,
+  @{sbin}/mkfs.jfs   PUx,
+  @{sbin}/mkfs.minix PUx,
+  @{sbin}/mkfs.nilfs2 PUx,
+  @{sbin}/mkfs.ocfs2 PUx,
+  @{sbin}/mkfs.xfs   PUx,
+  @{sbin}/mkntfs     Px,
+  @{sbin}/mkreiserfs PUx,
+  @{sbin}/mkswap     Px,
+  @{sbin}/mkudffs    PUx,
+  @{sbin}/nilfs-resize PUx,
+  @{sbin}/nilfs-tune PUx,
+  @{sbin}/ntfsclone  Px,
+  @{bin}/ntfsinfo    Px,
+  @{sbin}/ntfslabel  Px,
+  @{sbin}/ntfsresize Px,
+  @{sbin}/resize2fs  PUx,
+  @{sbin}/reiserfsck PUx,
+  @{sbin}/reiserfstune PUx,
+  @{sbin}/resize_reiserfs PUx,
+  @{sbin}/sfdisk     Px,
+  @{sbin}/swaplabel  Px,
+  @{sbin}/tune.exfat PUx,
+  @{sbin}/tune2fs    Px,
+  @{sbin}/tunefs.ocfs2 PUx,
+  @{bin}/udfinfo     PUx,
+  @{sbin}/udflabel   PUx,
+  @{sbin}/wipefs     PUx,
+  @{sbin}/xfs_copy   PUx,
+  @{sbin}/xfs_db     PUx,
+  @{sbin}/xfs_growfs PUx,
+  @{sbin}/xfs_repair PUx,
+  @{sbin}/zpool      Px,
+
+  /etc/fstab rw,
+
+  owner @{user_img_dirs}/** rw,
+
+  @{tmp}/partitionmanager-@{rand6}/ rw,
+  @{tmp}/partitionmanager-@{rand6}/lost+found/ rw,
+
+  /dev/tty r,
+
+  profile mount flags=(attach_disconnected) {
+    include <abstractions/base>
+    include <abstractions/disks-read>
+
+    capability setgid,
+    capability setuid,
+    capability sys_admin,
+
+    mount /dev/@{sd}@{int} -> @{tmp}/partitionmanager-@{rand6}/,
+
+    mount /dev/@{sd}@{int} -> @{efi},
+    mount /dev/@{sd}@{int} -> @{MOUNTS}/,
+    mount /dev/@{sd}@{int} -> @{MOUNTS}/*/,
+
+    @{bin}/mount r,
+
+    @{sbin}/bcachefs PUx,
+    @{sbin}/mount.nilfs2 PUx,
+
+    include if exists <local/partitionmanager-helper_mount>
+  }
+
+  profile udevadm {
+    include <abstractions/base>
+    include <abstractions/app/udevadm>
+    include <abstractions/disks-read>
+
+    @{run}/udev/io.systemd.Udev rw,
+
+    @{sys}/devices/**/uevent w,
+
+    include if exists <local/partitionmanager-helper_udevadm>
+  }
+
+  profile umount {
+    include <abstractions/base>
+    include <abstractions/disks-read>
+
+    capability sys_admin,
+
+    umount @{tmp}/partitionmanager-@{rand6}/,
+
+    umount @{efi}/,
+    umount @{MOUNTS}/,
+    umount @{MOUNTS}/*/,
+
+    @{bin}/umount r,
+
+    @{tmp}/partitionmanager-@{rand6}/ r,
+
+    @{run}/mount/utab rw,
+    @{run}/mount/utab.@{rand6} rw,
+    @{run}/mount/utab.act rwk,
+    @{run}/mount/utab.event rw,
+    @{run}/mount/utab.lock rwk,
+
+    @{PROC}/@{pid}/mountinfo r,
+
+    include if exists <local/partitionmanager-helper_umount>
+  }
+
+  include if exists <local/partitionmanager-helper>
+}
+
+# vim:syntax=apparmor
