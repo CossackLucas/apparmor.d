@@ -7,17 +7,22 @@ abi <abi/5.0>,
 
 include <tunables/global>
 
-@{exec_path} = @{sbin}/btrfs @{sbin}/btrfsck
+@{exec_path}  = @{sbin}/btrfs @{sbin}/btrfsck
+@{exec_path} += @{bin}/btrfs @{bin}/btrfsck #aa:lint ignore=sbin
 profile btrfs @{exec_path} flags=(attach_disconnected) {
   include <abstractions/base>
+  include <abstractions/consoles>
   include <abstractions/disks-write>
   include <abstractions/user-download-strict>
 
-  capability sys_admin,
   capability fowner,
+  capability sys_admin,
   capability sys_rawio,
 
   @{exec_path} mr,
+
+  @{etc_ro}/blkid.conf r,
+  /etc/blkid.conf.d/{,**} r,
 
   /var/lib/btrfs/ rw,
   /var/lib/btrfs/scrub.progress.@{uuid} rw,
@@ -25,6 +30,7 @@ profile btrfs @{exec_path} flags=(attach_disconnected) {
 
   / r,
   /.snapshots/ r,
+  /.snapshots/@{int}/snapshot/ r,
   @{efi}/ r,
   @{efi}/**/ r,
   /home/ r,
@@ -50,6 +56,11 @@ profile btrfs @{exec_path} flags=(attach_disconnected) {
   # For fsck of the btrfs filesystem directly from gparted
   owner @{tmp}/gparted-*/ rw,
 
+  # For fsck of the btrfs filesystem directly from partitionmanager
+  @{tmp}/partitionmanager-@{rand6}/ r,
+
+  @{tmp}/libstorage-@{rand6}/tmp-mount-@{rand6}/ r,
+
   @{run}/blkid/blkid.tab{,-@{rand6}} rw,
   @{run}/blkid/blkid.tab.old rwl -> @{run}/blkid/blkid.tab,
   @{run}/snapper-tools-*/ r,
@@ -63,9 +74,10 @@ profile btrfs @{exec_path} flags=(attach_disconnected) {
         @{PROC}/partitions r,
   owner @{PROC}/@{pid}/mounts r,
 
+  /dev/.blkid.tab{,-@{rand6}} rw,
+  /dev/.blkid.tab.old rwl -> /dev/.blkid.tab,
   /dev/btrfs-control rw,
   /dev/pts/@{u16} rw,
-  /dev/tty@{u8} rw,
 
   include if exists <local/btrfs>
 }

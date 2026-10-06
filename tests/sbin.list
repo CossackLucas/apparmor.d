@@ -466,6 +466,9 @@ mkfs.ext4
 mkfs.f2fs
 mkfs.fat
 mkfs.minix
+mkfs.msdos
+mkfs.ntfs
+mkfs.vfat
 mkfs.xfs
 mkhomedir_helper
 mkill
