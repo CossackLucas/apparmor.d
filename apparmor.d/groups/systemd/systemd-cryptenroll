@@ -9,8 +9,20 @@ include <tunables/global>
 @{exec_path} = @{bin}/systemd-cryptenroll
 profile systemd-cryptenroll @{exec_path} flags=(attach_disconnected) {
   include <abstractions/base>
+  include <abstractions/consoles>
+  include <abstractions/dev/read/sd>
+
+  capability ipc_lock,
 
   @{exec_path} mr,
+
+  @{run}/{,cryptsetup/} r,
+  @{run}/cryptsetup/L_* rwk,
+
+  @{sys}/class/tpmrm/ r,
+  @{sys}/fs/cgroup/cpuset.cpus.effective r,
+
+  @{PROC}/1/cgroup r,
 
   include if exists <local/systemd-cryptenroll>
 }
