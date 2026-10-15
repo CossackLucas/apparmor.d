@@ -185,6 +185,7 @@ profile kded @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   owner @{user_config_dirs}/menus/{,**} r,
   owner @{user_config_dirs}/notificationhelper r,
   owner @{user_config_dirs}/plasma* r,
+  owner @{user_config_dirs}/plasma-bigscreen/ksmserverrc r,
   owner @{user_config_dirs}/Trolltech.conf@{atomic} rwlk,
   owner @{user_config_dirs}/xsettingsd/{,**} rw,
   owner @{user_config_dirs}/kcmfonts r,
