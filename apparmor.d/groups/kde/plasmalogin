@@ -37,6 +37,7 @@ profile plasmalogin @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   @{lib}/plasmalogin-helper Px,
 
   /usr/share/wayland-sessions/plasma.desktop r,
+  /usr/share/wayland-sessions/plasma-bigscreen-wayland.desktop r,
 
   /etc/plasmalogin.conf r,
 
