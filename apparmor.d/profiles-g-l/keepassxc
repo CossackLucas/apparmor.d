@@ -64,6 +64,8 @@ profile keepassxc @{exec_path} {
   owner @{user_config_dirs}/keepassxc/* rwlk -> @{user_config_dirs}/keepassxc/#@{int},
   owner @{user_share_dirs}/keepassxc/ rw,
   owner @{user_share_dirs}/keepassxc/* rwlk -> @{user_share_dirs}/keepassxc/#@{int},
+  owner @{user_state_dirs}/keepassxc/ rw,
+  owner @{user_state_dirs}/keepassxc/* rwlk -> @{user_state_dirs}/keepassxc/#@{int},
 
   owner @{tmp}/.[a-zA-Z]*/{,s} rw,
   owner @{tmp}/*.*.gpgkey rwl -> /tmp/#@{int},
@@ -86,6 +88,7 @@ profile keepassxc @{exec_path} {
 
         @{PROC}/@{pid}/comm r,
         @{PROC}/@{pid}/stat r,
+        @{PROC}/@{pid}/task/@{tid}/comm w,
         @{PROC}/modules r,
   owner @{PROC}/@{pid}/cmdline r,
   owner @{PROC}/@{pid}/mountinfo r,
