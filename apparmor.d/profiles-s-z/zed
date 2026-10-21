@@ -6,14 +6,14 @@ abi <abi/5.0>,
 
 include <tunables/global>
 
-@{exec_path} = /{usr/,}{local/,}{s,}bin/zed
+@{exec_path} = @{bin}/zed
 profile zed @{exec_path} {
   include <abstractions/base>
   include <abstractions/disks-read>
+  include <abstractions/network/netlink>
 
+  capability net_admin,
   capability sys_admin,
-
-  network netlink raw,
 
   @{exec_path} mr,
 
@@ -49,7 +49,6 @@ profile zed @{exec_path} {
   @{sys}/bus/pci/slots/@{int}-@{int}/address r,
   @{sys}/bus/pci/slots/@{int}/address r,
   @{sys}/devices/@{pci}/uevent r,
-  @{sys}/devices/@{pci_bus}/uevent r,
   @{sys}/module/zfs/*/ r,
   @{sys}/module/zfs/parameters/zfs_zevent_len_max rw,
 

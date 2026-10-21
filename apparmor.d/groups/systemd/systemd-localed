@@ -38,9 +38,10 @@ profile systemd-localed @{exec_path} flags=(attach_disconnected) {
   /usr/share/xkeyboard-config-2/{,**} r,
 
   /etc/ r,
+  /etc/#@{int} w,
   /etc/.#locale.conf@{hex16} rw,
   /etc/.#locale.gen@{hex16} rw,
-  /etc/.#vconsole.conf* rw,
+  /etc/.#vconsole.conf@{hex16} rwl -> /etc/#@{int},
   /etc/default/.#locale* rw,
   /etc/default/keyboard r,
   /etc/default/locale rw,
