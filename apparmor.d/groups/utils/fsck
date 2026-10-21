@@ -10,6 +10,7 @@ include <tunables/global>
 @{exec_path} = @{sbin}/fsck
 profile fsck @{exec_path} flags=(attach_disconnected) {
   include <abstractions/base>
+  include <abstractions/consoles>
   include <abstractions/disks-read>
 
   capability dac_override,

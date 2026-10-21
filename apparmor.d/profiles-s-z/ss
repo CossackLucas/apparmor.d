@@ -11,14 +11,14 @@ profile ss @{exec_path} {
   include <abstractions/base>
   include <abstractions/consoles>
   include <abstractions/nameservice-strict>
+  include <abstractions/network/netlink>
+  include <abstractions/network/out/domain>
 
   capability net_admin,
   capability dac_read_search,
   capability sys_ptrace,
 
   ptrace read,
-
-  network netlink raw,
 
   @{exec_path} mr,
 
@@ -41,6 +41,9 @@ profile ss @{exec_path} {
   owner @{PROC}/@{pids}/net/tcp r,
   owner @{PROC}/@{pids}/net/udp r,
   owner @{PROC}/@{pids}/net/unix r,
+
+  # Inherit Silencer
+  deny /dev/dri/renderD* rw,
 
   include if exists <local/ss>
 }

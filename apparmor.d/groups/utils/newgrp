@@ -12,18 +12,18 @@ profile newgrp @{exec_path} {
   include <abstractions/base>
   include <abstractions/consoles>
   include <abstractions/nameservice-strict>
+  include <abstractions/network/netlink>
 
   capability audit_write,
   capability setgid,
   capability setuid,
-
-  network netlink raw,
 
   @{exec_path} mr,
 
   @{shells_path}     rUx,
 
   @{etc_ro}/login.defs r,
+  /etc/login.defs.d/{,**} r,
 
   /etc/{passwd,group,shadow,gshadow} r,
 
