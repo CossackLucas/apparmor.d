@@ -93,6 +93,7 @@ profile os-prober @{exec_path} flags=(attach_disconnected) {
   owner @{PROC}/@{pid}/mounts r,
 
   # Silencer
+  deny @{HOMEDIRS}/ r,
   deny @{HOME}/{,**} r,
 
   include if exists <local/os-prober>
