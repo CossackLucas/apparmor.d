@@ -16,10 +16,9 @@ profile kscreenlocker_greet @{exec_path} flags=(attach_disconnected,mediate_dele
   include <abstractions/common/kde>
   include <abstractions/fontconfig-cache-read>
   include <abstractions/nameservice-strict>
+  include <abstractions/network/netlink>
   include <abstractions/qt-compose-cache-write>
   include <abstractions/upower-observe>
-
-  network netlink raw,
 
   ptrace read peer=ksmserver,
 
@@ -142,8 +141,7 @@ profile kscreenlocker_greet @{exec_path} flags=(attach_disconnected,mediate_dele
     include <abstractions/authentication>
     include <abstractions/bus-system>
     include <abstractions/nameservice-strict>
-
-    network netlink raw,
+    include <abstractions/network/netlink>
 
     signal receive set=(kill,term) peer=kscreenlocker_greet,
 
@@ -162,6 +160,12 @@ profile kscreenlocker_greet @{exec_path} flags=(attach_disconnected,mediate_dele
     owner @{run}/faillock/@{user} rwk,
 
     @{PROC}/@{pids}/status r,
+    @{PROC}/@{pids}/loginuid r,
+
+    /dev/udmabuf rw, # file_inherit
+
+    # Inherit Silencer
+    deny /dev/dri/renderD@{int} rw,
 
     include if exists <local/kscreenlocker_greet_worker>
   }
