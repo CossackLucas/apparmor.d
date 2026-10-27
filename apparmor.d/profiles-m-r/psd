@@ -17,7 +17,12 @@ profile psd @{exec_path} {
   include <abstractions/consoles>
   include <abstractions/nameservice-strict>
 
+  signal send set=term peer=systemd-inhibit,
+
+  ptrace read peer=dbus-session,
+  ptrace read peer=psd//bus,
   ptrace read peer=psd//fuse-overlayfs,
+  ptrace read peer=systemd-inhibit,
 
   ptrace read peer={chrome,chromium,epiphany,firefox,opera},
 
