@@ -29,7 +29,7 @@ profile bootctl @{exec_path} flags=(attach_disconnected,mediate_deleted) {
 
   @{pager_path} rPx -> child-pager,
 
-  @{efi}/ r,
+  @{efi}/{,**/} r,
   @{efi}/@{hex32}/ rw,
   @{efi}/EFI/{,**} rwl,
   @{efi}/loader/ rw,
