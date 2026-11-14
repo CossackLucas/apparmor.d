@@ -17,16 +17,16 @@ profile plasma-discover @{exec_path} flags=(attach_disconnected,mediate_deleted)
   include <abstractions/dconf-write>
   include <abstractions/fontconfig-cache-write>
   include <abstractions/gvfs-metadata>
+  include <abstractions/kde-sonnet>
   include <abstractions/nameservice-strict>
   include <abstractions/network-manager-observe>
+  include <abstractions/network/netlink>
+  include <abstractions/network/out/https>
   include <abstractions/ssl_certs>
+  include <abstractions/sys/sata>
+  include <abstractions/sys/sd>
 
-  network inet dgram,
-  network inet6 dgram,
-  network inet stream,
-  network inet6 stream,
-  network netlink dgram,
-  network netlink raw,
+  audit network netlink dgram,
 
   mount fstype=fuse.revokefs-fuse options=(rw nodev nosuid) revokefs-fuse -> /var/tmp/flatpak-cache-@{rand6}/*/,
 
