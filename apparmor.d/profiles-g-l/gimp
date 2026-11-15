@@ -18,7 +18,6 @@ profile gimp @{exec_path} flags=(attach_disconnected) {
   include <abstractions/desktop>
   include <abstractions/fontconfig-cache-write>
   include <abstractions/gjs>
-  include <abstractions/gnome-file-dialog>
   include <abstractions/graphics>
   include <abstractions/gvfs>
   include <abstractions/nameservice-strict>
