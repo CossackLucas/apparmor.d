@@ -347,7 +347,7 @@
     deny network inet stream,
     deny network inet6 stream,
     deny @{cache_dirs}/@{name}/*/cache2/** rw,
-    deny @{config_dirs}/@{name}/*/[^.]** r,
+    deny @{config_dirs}/@{name}/*/[^.]** rw,
 
     include if exists <abstractions/app/firefox_gxtest.d>
   }
