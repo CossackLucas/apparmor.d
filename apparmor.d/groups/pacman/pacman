@@ -242,6 +242,8 @@ profile pacman @{exec_path} flags=(attach_disconnected) {
     /usr/local/ r,
     /usr/local/lib/ r,
 
+    /usr/share/dotnet/**.so r,
+
     /opt/**/@{lib}/ r,
     /opt/**/@{lib}/@{multiarch}/ r,
     /opt/**/@{lib}/**.so* r,
@@ -259,8 +261,11 @@ profile pacman @{exec_path} flags=(attach_disconnected) {
 
   profile run {
     include <abstractions/base>
+    include <abstractions/consoles>
 
     capability net_admin,
+
+    signal receive set=term peer=pacman//systemctl,
 
     @{bin}/systemd-run r,
 
