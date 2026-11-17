@@ -14,9 +14,9 @@
   network (accept listen send receive) tcp port=6881-6889,
   network (bind send receive) udp port=6881-6889,
 
-  network bind tcp port=51413,
-  network (accept listen send receive) tcp port=51413,
-  network (bind send receive) udp port=51413,
+  network bind tcp port=49152-65535,
+  network (accept listen send receive) tcp port=49152-65535,
+  network (bind send receive) udp port=49152-65535,
 
   include if exists <abstractions/network/in/bittorrent.d>
 

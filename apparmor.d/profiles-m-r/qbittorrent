@@ -17,6 +17,10 @@ profile qbittorrent @{exec_path} {
   include <abstractions/graphics>
   include <abstractions/ibus-strict>
   include <abstractions/nameservice-strict>
+  include <abstractions/network/netlink>
+  include <abstractions/network/in/bittorrent>
+  include <abstractions/network/out/bittorrent>
+  include <abstractions/network/out/https>
   include <abstractions/private-files-strict>
   include <abstractions/qt>
   include <abstractions/qt-compose-cache-write>
@@ -24,12 +28,9 @@ profile qbittorrent @{exec_path} {
   include <abstractions/ssl_certs>
   include <abstractions/user-download-strict>
 
-  network inet dgram,
-  network inet6 dgram,
-  network inet stream,
-  network inet6 stream,
   network netlink dgram,
-  network netlink raw,
+
+  #aa:dbus see bus=system name=org.freedesktop.login1 label="@{p_systemd_logind}"
 
   @{exec_path} mr,
 
@@ -84,16 +85,12 @@ profile qbittorrent @{exec_path} {
   profile python {
     include <abstractions/base>
     include <abstractions/nameservice-strict>
+    include <abstractions/network/netlink>
+    include <abstractions/network/out/https>
     include <abstractions/python>
     include <abstractions/ssl_certs>
 
     signal (receive) set=(term, kill) peer=qbittorrent,
-
-    network inet dgram,
-    network inet6 dgram,
-    network inet stream,
-    network inet6 stream,
-    network netlink raw,
 
     @{python_path} rix,
 

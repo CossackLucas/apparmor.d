@@ -26,6 +26,8 @@ profile firefox-pingsender @{exec_path} flags=(attach_disconnected) {
 
   @{exec_path} mr,
 
+  owner @{HOME}/.xsession-errors w, # file_inherit
+
   owner @{config_dirs}/firefox/*.*/saved-telemetry-pings/@{uuid} rw,
 
   owner @{PROC}/@{pid}/stat r,
