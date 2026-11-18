@@ -16,6 +16,7 @@ profile octopi @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   include <abstractions/kde-globals-write>
   include <abstractions/nameservice-strict>
   include <abstractions/network-manager-observe>
+  include <abstractions/network/netlink>
   include <abstractions/qt-settings-write>
   include <abstractions/ssl_certs>
 
@@ -29,10 +30,9 @@ profile octopi @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   network inet stream,
   network inet6 stream,
   network netlink dgram, # failed af match
-  network netlink raw,
 
-  signal send set=hup peer=shell,
-  #signal send set=hup peer=unconfined,
+  signal send set=hup  peer=shell,
+  signal send set=term peer=kioworker,
 
   @{exec_path} mrix,
 
@@ -101,6 +101,7 @@ profile octopi @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   owner @{tmp}/checkup-db-@{uid}/ r,
   owner @{tmp}/checkup-db-@{uid}/sync/* r,
   owner @{tmp}/octopi.@{rand6} rwl -> @{tmp}/#@{int},
+  owner @{tmp}/octopi-repoeditor.@{rand6} rwl -> @{tmp}/#@{int},
   owner @{tmp}/qtsingleapp-{Octopi,CacheC,Notifi,Reposi}-@{hex}-@{hex} w,
   owner @{tmp}/qtsingleapp-{Octopi,CacheC,Notifi,Reposi}-@{hex}-@{hex}-lockfile rwk,
   owner @{tmp}/qipc_sharedmemory_orgarntoctopi@{hex} rw,
@@ -128,6 +129,18 @@ profile octopi @{exec_path} flags=(attach_disconnected,mediate_deleted) {
     /var/{cache,lib,spool,log}/** r,
 
     include if exists <local/octopi_files>
+  }
+
+  profile git {
+    include <abstractions/base>
+
+    @{bin}/git r,
+
+    owner @{HOME}/.gitconfig r,
+
+    owner /dev/pts/@{u8} rw, # file_inherit
+
+    include if exists <local/octopi_git>
   }
 
   profile gpg {
@@ -158,6 +171,8 @@ profile octopi @{exec_path} flags=(attach_disconnected,mediate_deleted) {
 
     network inet stream, # failed af match
     #network inet stream ip=127.0.0.1 port=34252 peer=(ip=127.0.0.1, port=12701), # failed af match
+
+    signal receive set=winch peer=octopi//sudo,
 
     ptrace read peer=octopi,
 
@@ -248,6 +263,8 @@ profile octopi @{exec_path} flags=(attach_disconnected,mediate_deleted) {
     @{pager_path} rix,
 
     @{bin}/clear  rix,
+    @{bin}/git     Px -> octopi//git,
+    @{bin}/kill    Px -> octopi//killall,
     @{bin}/pacman  Px,
 
     # supported AUR helpers
@@ -267,6 +284,8 @@ profile octopi @{exec_path} flags=(attach_disconnected,mediate_deleted) {
     /etc/ r,
     /etc/** rw,
 
+    @{lib}/ r,
+
     # ToDo: move to the abstraction?
     owner @{HOME}/.bash_history-*.tmp rw,
 
@@ -282,6 +301,12 @@ profile octopi @{exec_path} flags=(attach_disconnected,mediate_deleted) {
     include <abstractions/kde-base>
     include <abstractions/qt>
     include <abstractions/wayland-strict>
+
+    capability sys_ptrace, # optional: no audit
+
+    signal send set=winch,
+
+    ptrace read peer=octopi//shell,
 
     @{sh_path}     rix,
     @{open_path}    Px -> octopi//open,
