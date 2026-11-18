@@ -22,9 +22,11 @@ profile xdg-icon-resource @{exec_path} flags=(attach_disconnected) {
   @{bin}/gtk{,4}-update-icon-cache Px,
   @{bin}/xprop                     Px,
 
-  /usr/local/share/icons/** w,
+  /usr/{,local/}share/icons/** w,
 
   owner @{user_share_dirs}/icons/hicolor/.xdg-icon-resource-dummy w,
+
+  @{tmp}/**.@{icon_ext} r,
 
   profile bus flags=(complain) {
     include <abstractions/base>
