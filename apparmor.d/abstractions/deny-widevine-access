@@ -1,0 +1,25 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+# Deny access to Widevine plugin
+# Use if application requests drm plugin, but does not need it
+#
+
+  abi <abi/5.0>,
+
+  deny /opt/google/chrome/WidevineCdm/ r,
+  deny /opt/google/chrome/WidevineCdm/_platform_specific/linux_x64/libwidevinecdm.so mr,
+
+  deny @{HOME}/.mozilla/firefox/ r,
+  deny @{HOME}/.mozilla/firefox/*.*/gmp-widevinecdm/ r,
+  deny @{HOME}/.mozilla/firefox/*.*/gmp-widevinecdm/@{version}.@{int}/libwidevinecdm.so mr,
+
+  deny @{user_config_dirs}/google-chrome/WidevineCdm/latest-component-updated-widevine-cdm r,
+  deny @{user_config_dirs}/mozilla/firefox/ r,
+  deny @{user_config_dirs}/mozilla/firefox/*.*/gmp-widevinecdm/ r,
+  deny @{user_config_dirs}/mozilla/firefox/*.*/gmp-widevinecdm/@{version}.@{int}/libwidevinecdm.so mr,
+
+  include if exists <abstractions/deny-widevine-access.d>
+
+# vim:syntax=apparmor
