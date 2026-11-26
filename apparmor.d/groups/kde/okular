@@ -118,11 +118,8 @@ profile okular @{exec_path} {
   owner @{PROC}/@{pid}/fd/ r,
   owner @{PROC}/@{pid}/mountinfo r,
   owner @{PROC}/@{pid}/mounts r,
-  owner @{PROC}/@{pid}/stat r,
-  owner @{PROC}/@{pid}/task/@{tid}/comm w,
 
   /dev/rfkill r,  # sending via Bluetooth
-  /dev/tty r,
 
   profile gpg {
     include <abstractions/base>

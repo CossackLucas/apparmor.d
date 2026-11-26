@@ -38,9 +38,6 @@ profile plasma-keyboard @{exec_path} flags=(attach_disconnected,mediate_deleted)
 
   owner @{user_share_dirs}/plasma/desktoptheme/** r,
 
-  owner @{PROC}/@{pid}/task/@{tid}/comm w,
-
-              /dev/tty r,
   owner @{att}/dev/tty@{u8} rw,
 
   include if exists <local/plasma-keyboard>

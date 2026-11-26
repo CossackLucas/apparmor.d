@@ -24,8 +24,6 @@ profile sddmthemeinstaller @{exec_path} {
 
   @{PROC}/sys/kernel/random/boot_id r,
 
-  /dev/tty r,
-
   include if exists <local/sddmthemeinstaller>
 }
 
