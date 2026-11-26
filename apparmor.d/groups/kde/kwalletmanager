@@ -26,9 +26,8 @@ profile kwalletmanager @{exec_path} {
 
   owner @{user_config_dirs}/kwalletrc@{atomic} rwlk -> @{user_config_dirs}/#@{int},
 
-        @{PROC}/@{pid}/mountinfo r,
-        @{PROC}/@{pid}/mounts r,
-  owner @{PROC}/@{pid}/cmdline r,
+  @{PROC}/@{pid}/mountinfo r,
+  @{PROC}/@{pid}/mounts r,
 
   /dev/shm/#@{int} rw,
 

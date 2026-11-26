@@ -64,12 +64,8 @@ profile drkonqi @{exec_path} {
 
   owner @{sys}/fs/cgroup/user.slice/user-@{uid}.slice/user@@{uid}.service/app.slice/drkonqi-coredump-launcher@*.service/memory.pressure rw,
 
-  owner @{PROC}/@{pid}/cmdline r,
   owner @{PROC}/@{pid}/mountinfo r,
   owner @{PROC}/@{pid}/oom_score_adj w,
-  owner @{PROC}/@{pid}/stat r,
-
-  /dev/tty r,
 
   profile gdb {
     include <abstractions/base>

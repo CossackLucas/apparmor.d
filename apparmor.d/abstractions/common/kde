@@ -34,6 +34,21 @@
 
   owner @{user_state_dirs}/@{profile_name}{,5,6}staterc@{atomic} rwlk,
 
+  owner @{PROC}/@{pid}/cgroup r,
+
+  # Access to the complete command line for the process
+  owner @{PROC}/@{pid}/cmdline r,
+
+  # Provide statistical information about our own process
+  owner @{PROC}/@{pid}/stat r,
+
+  # Per man(5) proc, the kernel enforces that a thread may only modify its comm
+  # value or those in its thread group.
+  owner @{PROC}/@{pid}/task/@{tid}/comm rw,
+
+  # Read access to the process's terminal
+  /dev/tty r,
+
   include if exists <abstractions/common/kde.d>
 
 # vim:syntax=apparmor

@@ -123,8 +123,6 @@ profile kscreenlocker_greet @{exec_path} {
         @{PROC}/@{pids}/status r,
   owner @{PROC}/@{pid}/loginuid r,
 
-  /dev/tty r,
-
   profile worker {
     include <abstractions/base>
     include <abstractions/authentication>

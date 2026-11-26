@@ -51,8 +51,6 @@ profile kactivitymanagerd @{exec_path} flags=(attach_disconnected,mediate_delete
   owner @{PROC}/@{pid}/mountinfo r,
   owner @{PROC}/@{pid}/mounts r,
 
-  /dev/tty r,
-
   include if exists <local/kactivitymanagerd>
 }
 

@@ -91,9 +91,6 @@ profile krunner @{exec_path} {
         @{PROC}/@{pids}/statm r,
         @{PROC}/@{pids}/status r,
   owner @{PROC}/@{pid}/mountinfo r,
-  owner @{PROC}/@{pid}/task/@{tid}/comm w,
-
-  /dev/tty r,
 
   # Silencer
   deny /var/cache/swcatalog/ w,
