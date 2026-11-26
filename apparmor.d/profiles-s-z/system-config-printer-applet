@@ -18,6 +18,14 @@ profile system-config-printer-applet @{exec_path} {
   network inet stream,
   network inet6 stream,
 
+  unix bind type=stream addr=@printer-applet-lock-user-user,
+
+  #aa:dbus own bus=system name=com.redhat.NewPrinterNotification,
+  #aa:dbus own bus=system name=com.redhat.PrinterDriversInstaller,
+
+  dbus bind bus=system name=com.redhat.NewPrinterNotification,
+  dbus bind bus=system name=com.redhat.PrinterDriversInstaller,
+
   @{exec_path} mrix,
 
   @{sh_path}  rix,
@@ -25,6 +33,8 @@ profile system-config-printer-applet @{exec_path} {
   /usr/share/system-config-printer/{,**} r,
 
   owner @{HOME}/.xsession-errors w,
+
+  @{run}/cups/cups.sock rw,
 
   owner @{PROC}/@{pid}/mounts r,
 

@@ -26,7 +26,8 @@ profile loginctl @{exec_path} flags=(attach_disconnected) {
   @{exec_path} mr,
 
   @{pager_path} rPx -> child-pager,
-  @{bin}/ssh    rPx,
+  @{bin}/pkttyagent rPx,
+  @{bin}/ssh        rPx,
 
   owner @{tmp}/xauth_@{rand6} r,
 
