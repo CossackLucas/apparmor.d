@@ -1,0 +1,46 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{bin}/cosmic-greeter-daemon
+profile cosmic-greeter-daemon @{exec_path} flags=(attach_disconnected) {
+  include <abstractions/base>
+  include <abstractions/bus-system>
+  include <abstractions/cosmic-base>
+  include <abstractions/nameservice-strict>
+
+  capability setgid,
+  capability setuid,
+
+  #aa:dbus own bus=system name=com.system76.CosmicGreeter
+
+  dbus send bus=system path=/org/freedesktop/home1
+       interface=org.freedesktop.home1.Manager
+       member=ListHomes
+       peer=(name=org.freedesktop.home1, label="@{p_systemd_homed}"),
+
+  @{exec_path} mr,
+
+  @{etc_ro}/login.defs r,
+
+  /usr/share/backgrounds/cosmic/*.{jpg,png} r,
+
+  owner @{user_config_dirs}/cosmic/{,com.system76.Cosmic**/} w,
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicAppletTime/v@{int}/* r,
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicComp/v@{int}/* r,
+
+  owner @{user_state_dirs}/cosmic/ w,
+  owner @{user_state_dirs}/cosmic/com.system76.CosmicBackground/{,*/} w,
+  owner @{user_state_dirs}/cosmic-comp/outputs.ron r,
+  owner @{user_state_dirs}/cosmic/com.system76.CosmicBackground/v@{int}/wallpapers r,
+
+  @{PROC}/@{pid}/cgroup r,
+
+  include if exists <local/cosmic-greeter-daemon>
+}
+
+# vim:syntax=apparmor
