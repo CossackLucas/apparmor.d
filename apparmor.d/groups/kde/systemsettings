@@ -2,23 +2,37 @@
 # Copyright (C) 2023-2024 Alexandre Pujol <alexandre@pujol.io>
 # SPDX-License-Identifier: GPL-2.0-only
 
+# !!! warning "TODO"
+#
+#     1) In depth check for user's ICC profiles
+#     2) Cameras, touchscreens and drawing tablets weren't tested
+#     3) Game controllers tests were limited
+
 abi <abi/5.0>,
 
 include <tunables/global>
+
+@{export_ext} = kksrc shortcuts
 
 @{exec_path} = @{bin}/systemsettings
 profile systemsettings @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   include <abstractions/base>
   include <abstractions/audio-client>
+  include <abstractions/bus/system/org.freedesktop.UDisks2>
   include <abstractions/common/kde>
   include <abstractions/cups-client>
   include <abstractions/dconf-write>
   include <abstractions/ibus-strict>
+  include <abstractions/kde-export-settings>
+  include <abstractions/kde-sonnet>
   include <abstractions/nameservice-strict>
   include <abstractions/network/netlink>
+  include <abstractions/ssl_certs>
   include <abstractions/sys/input>
+  include <abstractions/sys/usb>
   include <abstractions/thumbnails-cache-write>
   include <abstractions/udev/input>
+  include <abstractions/udev/usb>
 
   signal send set=term peer=kioworker,
 
@@ -26,14 +40,22 @@ profile systemsettings @{exec_path} flags=(attach_disconnected,mediate_deleted) 
   #aa:dbus own bus=session name=org.kde.systemsettings
 
   #aa:dbus talk bus=system name=org.freedesktop.PolicyKit1 label="@{p_polkitd}"
-  #aa:dbus talk bus=system name=org.freedesktop.systemd1 label="@{p_systemd}"
+
+  # ToDo: left for future rewrite of dbus rules for systemd
+  dbus send bus=system path=/org/freedesktop/systemd1
+       interface=org.freedesktop.systemd1.Manager
+       member=GetUnitFileState
+       peer=(name=org.freedesktop.systemd1, label="@{p_systemd}"),
 
   @{exec_path} mrix,
 
   @{open_path} rPx -> child-open-help,
   @{sh_path}   rix,
 
+  @{bin}/gsettings                         rPx,
+  @{bin}/kaccess                           rPx,
   @{bin}/kcminit                           rPx,
+  @{bin}/kde_wacom_tabletfinder            rPx, # ToDo: not able to test it!
   @{bin}/khelpcenter                       rPUx,
   @{bin}/lspci                             rPx,
   @{bin}/lscpu                             rPx,
@@ -44,9 +66,13 @@ profile systemsettings @{exec_path} flags=(attach_disconnected,mediate_deleted) 
   @{bin}/plasma-apply-lookandfeel           Px,
   @{bin}/plasma-discover                   rPx,
   @{bin}/plasmashell                       rPx,
+  @{bin}/systemctl                         rCx -> systemctl,
+  @{bin}/tastenbrett                        Px,
   @{bin}/testparm                          rUx,
   @{bin}/xdpyinfo                          rPx,
   @{bin}/xrdb                              rPx,
+
+  @{lib}/kf6/kdesu rPx,
 
   #aa:exec kioworker
   #aa:exec qdbus
@@ -56,21 +82,25 @@ profile systemsettings @{exec_path} flags=(attach_disconnected,mediate_deleted) 
   /usr/share/kcm_networkmanagement/{,**} r,
   /usr/share/kcm_recentFiles/{,**} r,
   /usr/share/kcmkeys/{,*.kksrc} r,
+  /usr/share/kgamma/pics/{,*} r,
   /usr/share/kglobalaccel/* r,
   /usr/share/kinfocenter/{,**} r,
   /usr/share/kpackage/{,**} r,
+  /usr/share/krunner/dbusplugins/{,*} r,
   /usr/share/kservices{5,6}/{,**} r,
   /usr/share/kservicetypes5/{,**} r,
-  /usr/share/kwin-wayland/{,**} r,
-  /usr/share/kwin/{,**} r,
+  /usr/share/kwin*/{,**} r,
   /usr/share/libwacom/{,**} r,
   /usr/share/plasma/{,**} r,
   /usr/share/sddm/themes/{,**} r,
   /usr/share/solid/{,**} r,
   /usr/share/thumbnailers/{,**} r,
+  /usr/share/wacomtablet/images/{,*} r,
   /usr/share/wallpapers/{,**} r,
 
   /etc/fstab r,
+  /etc/plasmalogin.conf r,
+  /etc/sddm.conf r,
   /etc/sddm.conf.d/{,**} r,
   /etc/sysconfig/displaymanager r,
   /etc/xdg/* r,
@@ -102,10 +132,17 @@ profile systemsettings @{exec_path} flags=(attach_disconnected,mediate_deleted) 
   owner @{user_config_dirs}/autostart/ r,
   owner @{user_config_dirs}/device_automounter_kcmrc.lock rwk,
   owner @{user_config_dirs}/emaildefaults r,
+  owner @{user_config_dirs}/fontconfig/ w,
   owner @{user_config_dirs}/libaccounts-glib/ rw,
   owner @{user_config_dirs}/libaccounts-glib/accounts.db{,-shm,-wal,-journal} rwk,
   owner @{user_config_dirs}/plasma*/{,**} r,
+  owner @{user_config_dirs}/plasmakeyboardrc@{atomic} rwlk -> @{user_config_dirs}/#@{int},
+  owner @{user_config_dirs}/plasmaparc@{atomic} rwlk -> @{user_config_dirs}/#@{int},
+  owner @{user_config_dirs}/plasmarc@{atomic} rwlk -> @{user_config_dirs}/#@{int},
   owner @{user_config_dirs}/powerdevilrc@{atomic} rwlk -> @{user_config_dirs}/#@{int},
+  owner @{user_config_dirs}/qtvirtualkeyboard/ w,
+  owner @{user_config_dirs}/wireplumber/{,wireplumber.conf.d/} w,
+  owner @{user_config_dirs}/wireplumber/wireplumber.conf.d/*.conf rw,
 
   owner @{user_share_dirs}/[kK]* rwlk -> @{user_share_dirs}/#@{int},
   owner @{user_share_dirs}/[kK]*/ rw,
@@ -121,17 +158,20 @@ profile systemsettings @{exec_path} flags=(attach_disconnected,mediate_deleted) 
   @{run}/udev/data/+dmi:* r,              # for motherboard info
   @{run}/udev/data/+drm:card@{int}-* r,   # For screen outputs
   @{run}/udev/data/+pci:* r,              # Identifies all PCI devices (CPU, GPU, Network, Disks, USB, etc.)
+  @{run}/udev/data/b24[0-9]:@{int} r,     # for dynamic assignment range 240
+  @{run}/udev/data/b25[0-4]:@{int} r,     #                           to 254
+  @{run}/udev/data/b259:@{int} r,         # Block Extended Major
   @{run}/udev/data/c81:@{int}  r,         # For video4linux
   @{run}/udev/data/c@{dynamic}:@{int} r,  # For dynamic assignment range 234 to 254, 384 to 511
   @{run}/udev/data/n@{int} r,             # For network interfaces
 
-  @{sys}/bus/ r,
   @{sys}/bus/acpi/devices/ r,
   @{sys}/bus/cpu/devices/ r,
   @{sys}/class/hidraw/ r,
   @{sys}/class/video4linux/ r,
   @{sys}/devices/**/report_descriptor r,
   @{sys}/devices/**/uevent r,
+  @{sys}/devices/@{pci}/sound/card@{int}/input@{int}/properties r,
   @{sys}/firmware/acpi/pm_profile r,
 
         @{PROC}/interrupts r,
@@ -142,8 +182,18 @@ profile systemsettings @{exec_path} flags=(attach_disconnected,mediate_deleted) 
 
   /dev/bus/usb/ r,
   /dev/input/ r,
+  /dev/input/event@{u8} r,
   /dev/rfkill r,
   /dev/tty r,
+
+  profile systemctl {
+    include <abstractions/base>
+    include <abstractions/app/systemctl>
+
+    owner @{run}/user/@{uid}/systemd/private rw,
+
+    include if exists <local/systemsettings_systemctl>
+  }
 
   include if exists <local/systemsettings>
 }
