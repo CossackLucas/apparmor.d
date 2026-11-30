@@ -6,9 +6,19 @@
 
   abi <abi/5.0>,
 
-  /usr/share/cosmic/{,**} r,
+  /usr/share/cosmic/com.system76.CosmicComp/v@{int}/input_touchpad r,
+  /usr/share/cosmic/com.system76.CosmicTheme.@{word}{,.@{word}}/v@{int}/* r,
 
-  owner @{user_config_dirs}/cosmic/com.system76.Cosmic*/** r,
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicTheme.@{word}{,.@{word}}/{,**/} r,
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicTheme.@{word}{,.@{word}}/v@{int}/* r,
+
+        @{sys}/fs/cgroup/user.slice/cpu.max r,
+        @{sys}/fs/cgroup/user.slice/user-@{uid}.slice/cpu.max r,
+        @{sys}/fs/cgroup/user.slice/user-@{uid}.slice/session-@{int}.scope/cpu.max r,
+        @{sys}/fs/cgroup/user.slice/user-@{uid}.slice/user@@{uid}.service/cpu.max r,
+  owner @{sys}/fs/cgroup/user.slice/user-@{uid}.slice/user@@{uid}.service/app.slice/cpu.max r,
+
+  owner @{PROC}/@{pid}/cgroup r,
 
   include if exists <abstractions/cosmic-base.d>
 

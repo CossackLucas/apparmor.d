@@ -1,0 +1,37 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{bin}/cosmic-notifications
+profile cosmic-notifications @{exec_path} flags=(attach_disconnected) {
+  include <abstractions/base>
+  include <abstractions/bus-system>
+  include <abstractions/bus-session>
+  include <abstractions/cosmic>
+  include <abstractions/nameservice-strict>
+  include <abstractions/screen-inhibit>
+
+  unix (send receive) type=stream addr=none peer=(label=cosmic-applets), # file_inherit
+  unix (send receive) type=stream addr=none peer=(label=cosmic-applets//bus), # file_inherit
+  unix (send receive) type=stream addr=none peer=(label=cosmic-panel), # file_inherit
+  unix (send receive) type=stream addr=none peer=(label=fc-list), # file_inherit
+  unix (send receive) type=stream addr=none peer=(label=gsettings), # file_inherit
+
+  @{exec_path} mr,
+
+  /usr/share/cosmic/com.system76.CosmicPanel.{Dock,Panel}/v@{int}/* r,
+
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicNotifications/{,v1/} w,
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicPanel.Dock/{,v1/} w,
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicNotifications/v@{int}/* r,
+
+  owner @{att}/dev/tty@{u8} rw,
+
+  include if exists <local/cosmic-notifications>
+}
+
+# vim:syntax=apparmor

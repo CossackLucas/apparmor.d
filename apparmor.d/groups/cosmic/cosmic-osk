@@ -1,0 +1,45 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{bin}/cosmic-osk
+profile cosmic-osk @{exec_path} flags=(attach_disconnected)  {
+  include <abstractions/base>
+  include <abstractions/cosmic>
+  include <abstractions/graphics>
+  include <abstractions/network/netlink>
+  include <abstractions/sys/input>
+  include <abstractions/udev/input>
+
+  unix (send receive) type=stream addr=none peer=(label=cosmic-comp),
+  unix (send receive) type=stream addr=none peer=(label=cosmic-session),
+
+  @{exec_path} mr,
+
+  owner @{cosmic_config_dirs}/cosmic/com.system76.CosmicTheme.@{word}/v@{int}/{,*} r,
+  owner @{cosmic_config_dirs}/cosmic/com.system76.CosmicTk/v@{int}/{,*} r,
+
+  owner @{cosmic_state_dirs}/cosmic/{,com.system76.CosmicOSK/} w,
+  owner @{cosmic_state_dirs}/cosmic/com.system76.CosmicOSK/v@{int}/{,**} rw,
+
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicTk/v1/{,*} r,
+  owner @{user_state_dirs}/cosmic/com.system76.CosmicOSK/{,v1/} w,
+  owner @{user_state_dirs}/cosmic/com.system76.CosmicOSK/v1/{,*} r,
+
+  owner @{PROC}/@{pid}/cmdline r,
+  owner @{PROC}/@{pid}/comm r,
+  owner @{PROC}/@{pid}/stat r,
+
+  @{sys}/bus/ r,
+
+  owner       /dev/tty@{u8} rw,
+  owner @{att}/dev/tty@{u8} rw,
+
+  include if exists <local/cosmic-osk>
+}
+
+# vim:syntax=apparmor

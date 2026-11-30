@@ -1,0 +1,36 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{bin}/cosmic-osd
+profile cosmic-osd @{exec_path} flags=(attach_disconnected) {
+  include <abstractions/base>
+  include <abstractions/bus/system/org.freedesktop.UPower>
+  include <abstractions/cosmic>
+  include <abstractions/nameservice-strict>
+
+  unix (send receive) type=stream addr=none peer=(label=cosmic-session),
+
+  #aa:dbus talk bus=system name=org.freedesktop.login1 label="@{p_systemd_logind}"
+  #aa:dbus talk bus=system name=org.freedesktop.PolicyKit1 label="@{p_polkitd}"
+
+  @{exec_path} mr,
+
+  @{bin}/pw-cat PUx,
+
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicComp/v@{int}/* r,
+
+  owner @{run}/user/@{uid}/com.system76.CosmicSettings rw,
+
+  /dev/rfkill r,
+
+  owner @{att}/dev/tty@{u8} rw,
+
+  include if exists <local/cosmic-osd>
+}
+
+# vim:syntax=apparmor

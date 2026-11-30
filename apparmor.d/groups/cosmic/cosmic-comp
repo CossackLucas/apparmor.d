@@ -9,46 +9,65 @@ include <tunables/global>
 @{exec_path} = @{bin}/cosmic-comp
 profile cosmic-comp @{exec_path} flags=(attach_disconnected) {
   include <abstractions/base>
+  include <abstractions/consoles>
+  include <abstractions/cosmic>
   include <abstractions/graphics>
-  include <abstractions/icons>
   include <abstractions/input>
   include <abstractions/network/netlink>
   include <abstractions/wayland-compositor>
   include <abstractions/udev/usb>
-  include <abstractions/X-strict>
+
+  unix (send receive) type=stream addr=none peer=(label=cosmic-osk),
+  unix (send receive) type=stream addr=none peer=(label=dbus-session),
+  unix (send receive) type=stream addr=none peer=(label=xkbcomp),
+  unix (send receive) type=stream addr=none peer=(label=xwayland),
+  unix (send receive) type=stream addr=none,
+
+  #aa:dbus talk bus=system name=org.freedesktop.login1 label="@{p_systemd_logind}"
+
+  dbus send bus=system path=/org/freedesktop/login1
+       interface=org.freedesktop.DBus.Peer
+       member=Ping
+       peer=(name=org.freedesktop.login1, label="@{p_systemd_logind}"),
 
   @{exec_path} mr,
 
-  @{bin}/cosmic-greeter Px,
-  @{bin}/systemctl      Cx -> systemctl,
-  @{bin}/Xwayland       Px,
+  @{sh_path} rix,
+
+  @{bin}/cosmic-greeter  Px,
+  @{bin}/cosmic-launcher PUx,
+  @{bin}/systemctl       Cx -> systemctl,
+  @{bin}/xrdb          mrPx,
+  @{bin}/Xwayland        Px,
 
   /usr/share/cosmic/com.system76.CosmicComp/*/input_touchpad r,
   /usr/share/cosmic/com.system76.CosmicSettings.Shortcuts/v1/* r,
   /usr/share/cosmic/com.system76.CosmicSettings.WindowRules/*/tiling_exception_defaults r,
-  /usr/share/cosmic/com.system76.CosmicTheme.*/*/* r,
   /usr/share/libinput/{,**} r,
 
+        @{HOMEDIRS}/ r,
+  owner @{HOME}/ r,
+
   owner @{cosmic_config_dirs}/cosmic/com.system76.Cosmic*/*/ r,
+  owner @{cosmic_config_dirs}/{,**} w,
 
-  owner @{cosmic_state_dirs}/cosmic-comp/outputs.ron rw,
-  owner @{cosmic_state_dirs}/cosmic-comp/a11y_screen_filter.ron rw,
+  owner @{cosmic_state_dirs}/cosmic-comp/ rw,
+  owner @{cosmic_state_dirs}/cosmic-comp/*.ron rw,
 
-  owner @{user_config_dirs}/cosmic/com.system76.CosmicComp/*/ r,
-  owner @{user_config_dirs}/cosmic/com.system76.CosmicComp/*/autotile_behavior r,
-  owner @{user_config_dirs}/cosmic/com.system76.CosmicComp/*/xkb_config r,
-  owner @{user_config_dirs}/cosmic/com.system76.CosmicSettings.Shortcuts/*/ r,
-  owner @{user_config_dirs}/cosmic/com.system76.CosmicSettings.WindowRules/*/ r,
-  owner @{user_config_dirs}/cosmic/com.system76.CosmicTheme.*/*/{,**} r,
-  owner @{user_config_dirs}/cosmic/com.system76.CosmicTk/*/ r,
-  owner @{user_state_dirs}/cosmic-comp/outputs.ron rw,
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicComp/*/{,**} r,
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicSettings.Shortcuts/{,*/} rw,
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicSettings.WindowRules/{,*/} rw,
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicTheme.@{word}/{,*/} w,
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicTk/{,*/} rw,
+
+  owner @{user_state_dirs}/cosmic-comp/ rw,
+  owner @{user_state_dirs}/cosmic-comp/*.ron rw,
 
         @{run}/cosmic-greeter/cosmic/com.system76.CosmicSettingsDaemon/*/high_contrast r,
         @{run}/cosmic-greeter/cosmic/com.system76.CosmicSettingsDaemon/*/invert_colors r,
         @{run}/systemd/sessions/@{int} r,
   owner @{run}/cosmic-greeter/cosmic/{,**} w,
   owner @{run}/user/@{uid}/#@{int} rw,
-  owner @{run}/user/@{uid}/wayland-@{int} w,
 
   @{run}/udev/data/+dmi:id r,             # for motherboard info
   @{run}/udev/data/+drm:card@{int}-* r,   # For screen outputs
@@ -67,7 +86,7 @@ profile cosmic-comp @{exec_path} flags=(attach_disconnected) {
   owner @{PROC}/@{pid}/cmdline r,
   owner @{PROC}/@{pid}/comm r,
 
-        /dev/tty@{u8} rw, # file_inherit
+        /dev/tty@{u8} rw,
   @{att}/dev/dri/card@{u8} rw,
   @{att}/dev/input/event@{u8} rw,
 
@@ -75,7 +94,7 @@ profile cosmic-comp @{exec_path} flags=(attach_disconnected) {
     include <abstractions/base>
     include <abstractions/app/systemctl>
 
-     owner @{att}/dev/tty@{u8} rw,
+    owner @{att}/dev/tty@{u8} rw,
 
     include if exists <local/cosmic-comp_systemctl>
   }

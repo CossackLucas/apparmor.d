@@ -58,6 +58,7 @@
   signal receive set=(cont,term,kill,stop) peer=login,
   signal receive set=(cont,term,kill,stop) peer=systemd-shutdown,
   signal receive set=(cont,term,kill,stop) peer=xinit,
+  signal receive set=(kill,term)           peer=cosmic-session,
 
   # Allow other processes to read our /proc entries, futexes, perf tracing and
   # kcmp for now (they will need 'read' in the first place). Administrators can
@@ -95,6 +96,10 @@
 
   # Allow us to getattr, getopt, setop and shutdown on unix sockets
   unix (getattr, getopt, setopt, shutdown),
+
+  # Required by cosmic desktop
+  unix (send receive) type=stream addr=none peer=(label=cosmic-session),
+  unix (send receive) type=stream addr=none peer=(label=cosmic-panel, addr=@@{rand}),
 
   # Allow all programs to use common libraries
   @{lib}/** r,

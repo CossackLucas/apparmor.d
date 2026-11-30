@@ -9,8 +9,13 @@ include <tunables/global>
 @{exec_path} = @{bin}/cosmic-session
 profile cosmic-session @{exec_path} flags=(attach_disconnected) {
   include <abstractions/base>
+  include <abstractions/bus-session>
+  include <abstractions/bus-system>
+  include <abstractions/screen-inhibit>
 
-  signal send set=term peer=unconfined, # ToDo: remove when everything is profiled
+  signal send set=(kill term),
+
+  unix (send receive) type=stream addr=none,
 
   @{exec_path} mr,
 
@@ -22,10 +27,10 @@ profile cosmic-session @{exec_path} flags=(attach_disconnected) {
   @{bin}/cosmic-idle            PUx,
   @{bin}/cosmic-launcher        PUx,
   @{bin}/cosmic-notifications   PUx,
-  @{bin}/cosmic-osd             PUx,
-  @{bin}/cosmic-osk             PUx,
+  @{bin}/cosmic-osd             Px,
+  @{bin}/cosmic-osk             Px,
   @{bin}/cosmic-panel           PUx,
-  @{bin}/cosmic-settings-daemon PUx,
+  @{bin}/cosmic-settings-daemon Px,
   @{bin}/cosmic-workspaces      PUx,
   @{bin}/systemctl              Cx -> systemctl,
 

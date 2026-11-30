@@ -33,6 +33,7 @@
   signal receive set=(cont,term,kill,stop) peer=login,
   signal receive set=(cont,term,kill,stop) peer=systemd-shutdown,
   signal receive set=(cont,term,kill,stop) peer=xinit,
+  signal receive set=(kill,term)           peer=cosmic-session,
 
   # When apparmor re-attaches disconnected path using /,
   /systemd/journal/dev-log w,

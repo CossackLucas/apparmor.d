@@ -1,0 +1,21 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{bin}/cosmic-randr
+profile cosmic-randr @{exec_path} flags=(attach_disconnected) {
+  include <abstractions/base>
+  include <abstractions/wayland-strict>
+
+  @{exec_path} mr,
+
+  owner @{att}/dev/tty@{u8} rw,
+
+  include if exists <local/cosmic-randr>
+}
+
+# vim:syntax=apparmor

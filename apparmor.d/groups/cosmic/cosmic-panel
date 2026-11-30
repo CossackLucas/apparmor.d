@@ -1,0 +1,32 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{bin}/cosmic-panel
+profile cosmic-panel @{exec_path} flags=(attach_disconnected) {
+  include <abstractions/base>
+  include <abstractions/cosmic>
+  include <abstractions/graphics>
+
+  unix (bind listen send receive) type=stream,
+
+  @{exec_path} mr,
+
+  @{bin}/cosmic-applets Px,
+
+  /usr/share/cosmic/com.system76.CosmicPanel{,.*}/v@{int}/{,**} r,
+
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicPanel{,.@{word}}/v@{int}/{,**} rw,
+
+  owner @{PROC}/@{pid}/comm r,
+
+  owner @{att}/dev/tty@{u8} rw,
+
+  include if exists <local/cosmic-panel>
+}
+
+# vim:syntax=apparmor
