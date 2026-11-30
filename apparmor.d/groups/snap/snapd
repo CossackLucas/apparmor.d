@@ -18,6 +18,7 @@ profile snapd @{exec_path} flags=(attach_disconnected) {
   include <abstractions/bus/session/org.freedesktop.portal.Documents>
   include <abstractions/bus/system/org.freedesktop.PolicyKit1>
   include <abstractions/bus/system/org.freedesktop.timedate1>
+  include <abstractions/cgroup-limits>
   include <abstractions/consoles>
   include <abstractions/disks-write>
   include <abstractions/fontconfig-cache-write>
@@ -177,8 +178,6 @@ profile snapd @{exec_path} flags=(attach_disconnected) {
   @{sys}/fs/cgroup/*.slice/ r,
   @{sys}/fs/cgroup/*.slice/{,**/} r,
   @{sys}/fs/cgroup/*.slice/**/cgroup.procs r,
-  @{sys}/fs/cgroup/*.slice/**/cpu.max r,
-  @{sys}/fs/cgroup/cgroup.controllers r,
   @{sys}/fs/cgroup/net_cls/*/ r,
   @{sys}/fs/cgroup/system.slice/snapd.seeded.service/cpu.max r,
   @{sys}/fs/cgroup/system.slice/snapd.service/cpu.max r,
