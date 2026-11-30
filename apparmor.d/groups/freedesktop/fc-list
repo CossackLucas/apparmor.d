@@ -11,10 +11,13 @@ include <tunables/global>
 profile fc-list @{exec_path} flags=(attach_disconnected) {
   include <abstractions/base>
   include <abstractions/consoles>
+  include <abstractions/desktop-base>
   include <abstractions/fonts-strict>
   include <abstractions/fontconfig-cache-read>
 
   capability dac_read_search,
+
+  unix (send receive) type=stream addr=none peer=(label=cosmic-notifications),
 
   @{exec_path} mr,
 
