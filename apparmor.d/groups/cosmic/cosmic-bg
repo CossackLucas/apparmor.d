@@ -1,0 +1,28 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{bin}/cosmic-bg
+profile cosmic-bg @{exec_path} flags=(attach_disconnected) {
+  include <abstractions/base>
+  include <abstractions/cosmic-base>
+  include <abstractions/wayland-strict>
+
+  @{exec_path} mr,
+
+  /usr/share/backgrounds/cosmic/*.{jpg,png} r,
+  /usr/share/cosmic/com.system76.CosmicBackground{,.@{word}}/v@{int}/all r,
+
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicBackground{,.@{word}}/{,**} rw,
+  owner @{user_state_dirs}/cosmic/com.system76.CosmicBackground/v@{int}/{,**} rw,
+
+  @{att}/dev/tty@{u8} rw,
+
+  include if exists <local/cosmic-bg>
+}
+
+# vim:syntax=apparmor

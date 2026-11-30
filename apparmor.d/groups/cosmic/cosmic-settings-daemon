@@ -1,0 +1,59 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{bin}/cosmic-settings-daemon
+profile cosmic-settings-daemon @{exec_path} flags=(attach_disconnected) {
+  include <abstractions/base>
+  include <abstractions/audio-client>
+  include <abstractions/bus-session>
+  include <abstractions/bus-system>
+  include <abstractions/bus/system/org.freedesktop.RealtimeKit1>
+  include <abstractions/cosmic-base>
+  include <abstractions/nameservice-strict>
+  include <abstractions/network/netlink>
+  include <abstractions/sys/dmi>
+  include <abstractions/sys/i2c>
+  include <abstractions/wayland-strict>
+  include <abstractions/upower-observe>
+
+  #aa:dbus talk bus=system name=org.freedesktop.locale1 label="@{p_systemd_localed}"
+
+  dbus send bus=system path=/org/freedesktop/locale1
+       interface=org.freedesktop.DBus.Properties
+       member=GetAll
+       peer=(name=org.freedesktop.locale1),
+
+  @{exec_path} mrix,
+  
+  @{bin}/gsettings Px,
+  @{bin}/pactl     Px,
+
+  owner @{user_config_dirs}/cosmic/{,**} rw,
+  owner @{user_config_dirs}/qt[56]ct/{,qt[56]ct.conf} rw,
+
+  owner @{user_state_dirs}/cosmic/{,**} r,
+  owner @{user_state_dirs}/cosmic/**/.atomicwrite@{rand6}/{,tmpfile.tmp} w,
+  owner @{user_state_dirs}/cosmic/com.system76.CosmicSettingsDaemon/{,v1/} w,
+  owner @{user_state_dirs}/cosmic/com.system76.CosmicSettingsDaemon/v@{int}/default_sink_name w,
+
+        @{run}/cosmic-greeter/cosmic/com.system76.CosmicSettingsDaemon/** r,
+  owner @{run}/user/@{uid}/com.system76.CosmicSettings rw,
+
+  @{sys}/bus/ r,
+  @{sys}/class/backlight/ r,
+  @{sys}/devices/**/i2c-*/{,**/}uevent r,
+
+  owner @{PROC}/@{pid}/task/@{tid}/comm rw,
+
+  owner @{att}/dev/tty@{u8} rw,
+
+  include if exists <local/cosmic-settings-daemon>
+}
+
+# vim:syntax=apparmor
+

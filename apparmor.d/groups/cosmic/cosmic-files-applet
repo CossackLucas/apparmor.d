@@ -1,0 +1,51 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{bin}/cosmic-files-applet
+profile cosmic-files-applet @{exec_path} flags=(attach_disconnected) {
+  include <abstractions/base>
+  include <abstractions/cosmic>
+  include <abstractions/user-read-strict>
+
+  @{exec_path} mr,
+
+  @{bin}/cosmic-files PUx,
+  @{bin}/cosmic-settings Px,
+  @{bin}/dbus-send Cx -> bus,
+  @{bin}/fc-match  Px,
+  @{bin}/gsettings Px,
+  @{bin}/xdg-mime  Px,
+
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicAppletTime/** r,
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicFiles/** rw,
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicTk/** r,
+
+        @{run}/mount/utab r,
+  owner @{run}/user/@{uid}/gvfsd/socket-@{rand8} rw,
+
+        @{PROC}/sys/kernel/osrelease r,
+  owner @{PROC}/@{pid}/mountinfo r,
+  owner @{PROC}/@{pid}/mounts r,
+
+  owner @{att}/dev/tty@{u8} rw,
+
+  profile bus flags=(attach_disconnected) {
+    include <abstractions/base>
+    include <abstractions/bus-session>
+    include <abstractions/consoles>
+
+    @{bin}/dbus-send r,
+
+    include if exists <local/cosmic-files-applet_bus>
+  }
+
+  include if exists <local/cosmic-files-applet>
+}
+
+# vim:syntax=apparmor
+

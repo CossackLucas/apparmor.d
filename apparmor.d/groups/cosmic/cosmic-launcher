@@ -1,0 +1,29 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{bin}/cosmic-launcher
+profile cosmic-launcher @{exec_path} flags=(attach_disconnected) {
+  include <abstractions/base>
+  include <abstractions/bus/system/net.hadess.SwitcherooControl>
+  include <abstractions/cosmic>
+  include <abstractions/graphics>
+
+  @{exec_path} mr,
+
+  @{bin}/pop-launcher Px,
+
+  owner @{PROC}/@{pid}/cmdline r,
+  owner @{PROC}/@{pid}/comm r,
+  owner @{PROC}/@{pid}/stat r,
+
+  owner @{att}/dev/tty@{u8} rw,
+
+  include if exists <local/cosmic-launcher>
+}
+
+# vim:syntax=apparmor

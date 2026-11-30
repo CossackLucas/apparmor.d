@@ -1,0 +1,98 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{bin}/cosmic-applets
+profile cosmic-applets @{exec_path} flags=(attach_disconnected) {
+  include <abstractions/base>
+  include <abstractions/app-launcher-user>
+  include <abstractions/bluetooth-observe>
+  include <abstractions/bus/system/net.hadess.SwitcherooControl>
+  include <abstractions/bus/system/org.freedesktop.timedate1>
+  include <abstractions/cosmic>
+  include <abstractions/graphics>
+  include <abstractions/network-manager-observe>
+  include <abstractions/network/netlink>
+  include <abstractions/upower-observe>
+
+  unix (send receive) type=stream addr=none peer=(label=cosmic-notifications),
+  unix (send receive) type=stream addr=none peer=(label=cosmic-panel, addr=@@{hex}),
+  unix (send receive) type=stream addr=none peer=(label=cosmic-panel),
+
+  dbus send bus=system path=/org/freedesktop/NetworkManager
+       interface=org.freedesktop.NetworkManager
+       member=GetDevices
+       peer=(name=org.freedesktop.NetworkManager, label=NetworkManager),
+  dbus send bus=system path=/org/freedesktop/NetworkManager/AgentManager
+       interface=org.freedesktop.NetworkManager.AgentManager
+       member=RegisterWithCapabilities
+       peer=(name=org.freedesktop.NetworkManager, label=NetworkManager),
+  dbus send bus=system path=/org/freedesktop/NetworkManager/Settings
+       interface=org.freedesktop.DBus.Properties
+       member={GetAll,ListConnections}
+       peer=(name=org.freedesktop.NetworkManager, label=NetworkManager),
+  dbus send bus=system path=/org/freedesktop/NetworkManager/Settings/@{int}
+       interface=org.freedesktop.NetworkManager.Settings.Connection
+       member=GetSettings
+       peer=(name=org.freedesktop.NetworkManager, label=NetworkManager),
+  dbus send bus=system path=/org/freedesktop/NetworkManager/Settings
+       interface=org.freedesktop.NetworkManager.Settings
+       member=ListConnections
+       peer=(name=org.freedesktop.NetworkManager, label=NetworkManager),
+
+  @{exec_path} mr,
+
+  @{bin}/dbus-send mrCx -> bus,
+  @{bin}/fc-match    Px,
+  @{bin}/gsettings   Px,
+
+  /usr/share/cosmic/com.system76.CosmicAppList/v@{int}/* r,
+
+  @{snap}/*/@{uid}/**.@{icon_ext} r,
+
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicApplet*/{,v1/} w,
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicAudio/{,v1/} w,
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicComp/v1/ r,
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicComp/v1/.atomicwrite@{rand6}/{,tmpfile.tmp} rw,
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicComp/v1/autotile_behavior w,
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicPanelButton/{,v1/} w,
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicAppletTime/v@{int}/* r,
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicTheme.@{word}{,.@{word}}/v@{int}/ r,
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicTheme.@{word}{,.@{word}}/v@{int}/** rw,
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicComp/v@{int}/* r,
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicNotifications/v@{int}/ r,
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicNotifications/v@{int}/** rw,
+
+  owner @{run}/user/@{uid}/com.system76.CosmicSettings rw,
+
+  @{run}/udev/data/+drm:card@{int}-* r,   # For screen outputs
+  @{run}/udev/data/+pci:* r,              # Identifies all PCI devices (CPU, GPU, Network, Disks, USB, etc.)
+
+  @{sys}/bus/ r,
+  @{sys}/class/rfkill/ r,
+  @{sys}/devices/virtual/dmi/id/chassis_type r,
+
+  owner @{att}/dev/tty@{u8} rw,
+
+  profile bus flags=(attach_disconnected) {
+    include <abstractions/base>
+    include <abstractions/bus-session>
+
+    unix (send receive) type=stream addr=none peer=(label=cosmic-notifications),
+    unix (send receive) type=stream addr=none peer=(label=cosmic-panel, addr=@@{hex}), # hex50
+
+    @{bin}/dbus-send r,
+
+    owner @{att}/dev/tty@{u8} rw,
+
+    include if exists <local/cosmic-applets_bus>
+  }
+
+  include if exists <local/cosmic-applets>
+}
+
+# vim:syntax=apparmor

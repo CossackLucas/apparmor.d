@@ -19,19 +19,19 @@ profile cosmic-session @{exec_path} flags=(attach_disconnected) {
 
   @{exec_path} mr,
 
-  @{bin}/cosmic-app-library     PUx,
-  @{bin}/cosmic-bg              PUx,
+  @{bin}/cosmic-app-library     Px,
+  @{bin}/cosmic-bg              Px,
   @{bin}/cosmic-comp            Px,
-  @{bin}/cosmic-files-applet    PUx,
+  @{bin}/cosmic-files-applet    Px,
   @{bin}/cosmic-greeter         Px,
-  @{bin}/cosmic-idle            PUx,
-  @{bin}/cosmic-launcher        PUx,
-  @{bin}/cosmic-notifications   PUx,
+  @{bin}/cosmic-idle            Px,
+  @{bin}/cosmic-launcher        Px,
+  @{bin}/cosmic-notifications   Px,
   @{bin}/cosmic-osd             Px,
   @{bin}/cosmic-osk             Px,
-  @{bin}/cosmic-panel           PUx,
+  @{bin}/cosmic-panel           Px,
   @{bin}/cosmic-settings-daemon Px,
-  @{bin}/cosmic-workspaces      PUx,
+  @{bin}/cosmic-workspaces      Px,
   @{bin}/systemctl              Cx -> systemctl,
 
   /dev/tty@{u8} rw, # file_inherit

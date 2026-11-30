@@ -1,0 +1,46 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{bin}/cosmic-workspaces
+profile cosmic-workspaces @{exec_path} flags=(attach_disconnected) {
+  include <abstractions/base>
+  include <abstractions/cosmic>
+  include <abstractions/graphics>
+
+  @{exec_path} mr,
+
+  /usr/share/cosmic/com.system76.CosmicComp/v@{int}/input_touchpad r,
+  /usr/share/cosmic/com.system76.CosmicPanel.{Dock,Panel}/v@{int}/* r,
+  /usr/share/cosmic/com.system76.CosmicPanel/v@{int}/entries r,
+
+  /var/lib/flatpak/app/**.desktop r,
+
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicComp/v@{u8}/{,*} r,
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicComp/v@{u8}/.atomicwrite@{rand6}/ r,
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicPanel.{Dock,Panel}/v@{int}/ r,
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicPanel/v@{int}/ r,
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicTk/v@{int}/ r,
+  owner @{user_config_dirs}/cosmic/com.system76.CosmicWorkspaces/{,v@{int}/} rw,
+
+  owner @{user_share_dirs}/flatpak/app/**.desktop r,
+  owner @{user_share_dirs}/flatpak/exports/share/applications/ r,
+
+  owner @{user_state_dirs}/cosmic/com.system76.CosmicBackground/v@{int}/{,wallpapers} r,
+  owner @{user_state_dirs}/cosmic/com.system76.CosmicBackground/v@{int}/.atomicwrite@{rand6}/ r,
+
+  owner @{PROC}/@{pid}/cmdline r,
+  owner @{PROC}/@{pid}/comm r,
+  owner @{PROC}/@{pid}/stat r,
+
+  owner @{att}/dev/tty@{u8} rw,
+
+  include if exists <local/cosmic-workspaces>
+}
+
+# vim:syntax=apparmor
+

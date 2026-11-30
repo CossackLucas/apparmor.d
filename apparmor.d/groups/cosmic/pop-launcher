@@ -1,0 +1,30 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{bin}/pop-launcher
+profile pop-launcher @{exec_path} flags=(attach_disconnected) {
+  include <abstractions/base>
+  include <abstractions/bus-session>
+  include <abstractions/desktop-files>
+  include <abstractions/cgroup-limits>
+  include <abstractions/wayland-strict>
+
+  @{exec_path} mrix,
+
+  owner @{user_cache_dirs}/pop-launcher/ w,
+  owner @{user_state_dirs}/pop-launcher/ w,
+  owner @{user_state_dirs}/pop-launcher/*.log w,
+
+  owner @{PROC}/@{pid}/mountinfo r,
+
+  owner @{att}/dev/tty@{u8} rw,
+
+  include if exists <local/pop-launcher>
+}
+
+# vim:syntax=apparmor
