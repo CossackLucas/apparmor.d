@@ -30,6 +30,7 @@ profile polkit-agent-helper @{exec_path} flags=(attach_disconnected) {
   network netlink raw,
 
   ptrace read peer=@{p_systemd},
+  ptrace read peer=cosmic-osd,
   ptrace read peer=gnome-shell,
   ptrace read peer=pkttyagent,
   ptrace read peer=polkit-kde-authentication-agent,

@@ -62,6 +62,9 @@ profile motd @{exec_path} {
   @{PROC}/1/environ r,
   @{PROC}/cmdline r,
 
+  @{sys}/fs/cgroup/system.slice/cosmic-greeter.service/cpu.max r,
+  @{sys}/fs/cgroup/system.slice/cpu.max r,
+
   profile wget {
     include <abstractions/base>
     include <abstractions/nameservice-strict>
