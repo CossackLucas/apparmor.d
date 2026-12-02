@@ -118,10 +118,9 @@ profile xorg @{exec_path} flags=(attach_disconnected) {
   @{sys}/class/tty/ r,
   @{sys}/devices/@{pci}/ r,
   @{sys}/devices/@{pci}/resource@{int} rw,
-  @{sys}/devices/**/{uevent,name,id,config} r,
-  @{sys}/devices/**/hid r,
+  @{sys}/devices/**/id/ r,
+  @{sys}/devices/**/{config,hid,id,name,uevent} r,
   @{sys}/devices/platform/ r,
-  @{sys}/devices/platform/*/serio@{int}/id/ r,
   @{sys}/module/i915/{,**} r,
 
   @{PROC}/@{pids}/cmdline r,
@@ -135,7 +134,6 @@ profile xorg @{exec_path} flags=(attach_disconnected) {
   /dev/shm/shmfd-* rw,
   /dev/tty rw,
   /dev/tty@{u8} rw,
-  /dev/udmabuf rw,
   /dev/vga_arbiter rw,  # Graphic card modules
 
   profile pkexec {

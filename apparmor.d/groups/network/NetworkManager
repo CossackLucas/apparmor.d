@@ -19,6 +19,7 @@ profile NetworkManager @{exec_path} flags=(attach_disconnected) {
   include <abstractions/ssl_certs>
 
   capability audit_write,
+  capability bpf,
   capability dac_override,
   capability kill,
   capability net_admin,
@@ -26,8 +27,8 @@ profile NetworkManager @{exec_path} flags=(attach_disconnected) {
   capability net_raw,
   capability setgid,
   capability setuid,
+  capability sys_admin, # optional: no audit
   capability sys_chroot,
-  capability bpf,
 
   network inet stream,
   network inet6 stream,
