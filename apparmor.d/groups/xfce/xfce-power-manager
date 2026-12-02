@@ -10,9 +10,10 @@ include <tunables/global>
 profile xfce-power-manager @{exec_path} flags=(attach_disconnected) {
   include <abstractions/base>
   include <abstractions/fontconfig-cache-read>
-  include <abstractions/bus-session>
-  include <abstractions/xfce>
+  include <abstractions/login-observe>
   include <abstractions/nameservice-strict>
+  include <abstractions/upower-observe>
+  include <abstractions/xfce>
 
   #aa:dbus own bus=session name=org.xfce.PowerManager
   #aa:dbus own bus=session name=org.freedesktop.PowerManagement

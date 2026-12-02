@@ -20,6 +20,8 @@ profile xfce-session @{exec_path} flags=(attach_disconnected) {
 
   #aa:dbus own bus=session name=org.xfce.SessionManager
 
+  #aa:dbus talk bus=system name=org.freedesktop.login1 label="@{p_systemd_logind}"
+
   @{exec_path} mr,
 
   @{sh_path} rix,
@@ -63,6 +65,7 @@ profile xfce-session @{exec_path} flags=(attach_disconnected) {
 
   profile dbus flags=(attach_disconnected) {
     include <abstractions/base>
+    include <abstractions/bus-session>
 
     @{bin}/dbus-update-activation-environment mr,
 
