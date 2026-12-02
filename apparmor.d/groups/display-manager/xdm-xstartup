@@ -1,0 +1,30 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{etc_ro}/X11/xdm/Xstartup
+profile xdm-xstartup @{exec_path} {
+  include <abstractions/base>
+
+  @{exec_path} mr,
+
+  priority=-20 audit @{bin}/** PUx,
+  priority=-20 audit @{lib}/** PUx,
+
+  @{sh_path} r,
+
+  @{bin}/id      Px,
+  @{bin}/sessreg PUx,
+
+  @{etc_ro}/X11/xdm/GiveDevices Px,
+
+  /dev/tty rw,
+
+  include if exists <local/xdm-xstartup>
+}
+
+# vim:syntax=apparmor

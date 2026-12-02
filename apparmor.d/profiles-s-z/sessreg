@@ -1,0 +1,23 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{bin}/sessreg
+profile sessreg @{exec_path} {
+  include <abstractions/base>
+
+  @{exec_path} mr,
+
+  priority=-20 audit @{bin}/** PUx,
+  priority=-20 audit @{sbin}/** PUx,
+  priority=-20 audit @{lib}/** PUx,
+
+  include if exists <local/sessreg>
+}
+
+# vim:syntax=apparmor
+

@@ -7,9 +7,10 @@ abi <abi/5.0>,
 
 include <tunables/global>
 
-@{exec_path} = @{bin}/lightdm-gtk-greeter
+@{exec_path} = @{sbin}/lightdm-gtk-greeter
 profile lightdm-gtk-greeter @{exec_path} {
   include <abstractions/base>
+  include <abstractions/accounts-observe>
   include <abstractions/desktop>
   include <abstractions/fontconfig-cache-write>
   include <abstractions/graphics>
@@ -17,22 +18,32 @@ profile lightdm-gtk-greeter @{exec_path} {
 
   signal (receive) set=(term, kill) peer=lightdm,
 
+  dbus send bus=system path=/org/freedesktop/DisplayManager
+       interface=org.freedesktop.DBus.Properties
+       member=Get
+       peer=(name=org.freedesktop.DisplayManager, label=lightdm),
+
   @{exec_path} mr,
 
   @{bin}/locale rix,
+  @{bin}/xkbcomp Px,
 
   @{lib}/systemd/systemd rCx -> systemd,
   @{lib}/{,at-spi2{,-core}/}at-spi-bus-launcher rPx,
 
   /usr/share/backgrounds/xfce/{,**} r,
   /usr/share/lightdm/{,**} r,
+  /usr/share/wallpapers/{,**} r,
   /usr/share/wayland-sessions/{,*.desktop} r,
 
   /etc/lightdm/{,**} r,
+  /etc/xdg/lightdm/lightdm.conf.d/{,**} r,
 
   /var/lib/AccountsService/{,**} r,
   /var/lib/lightdm/{,**} rw,
   @{log}/lightdm/{,**} rw,
+
+  owner @{tmp}/file@{rand6} rw,
 
   @{sys}/fs/cgroup/user.slice/user-964.slice/session-c@{int}.scope/cpu.max r,
 

@@ -9,14 +9,26 @@ include <tunables/global>
 @{exec_path} = @{bin}/xfce4-screensaver
 profile xfce-screensaver @{exec_path} flags=(attach_disconnected) {
   include <abstractions/base>
+  include <abstractions/accounts-observe>
   include <abstractions/authentication>
   include <abstractions/graphics>
   include <abstractions/gvfs-metadata>
+  include <abstractions/login-observe>
   include <abstractions/xfce>
   include <abstractions/nameservice-strict>
   include <abstractions/network/netlink>
+  include <abstractions/screen-inhibit>
+
+  unix bind type=stream addr=@@{hex16}/bus/auththread/system,
 
   #aa:dbus own bus=session name=org.xfce.ScreenSaver
+
+  #aa:dbus talk bus=system name=org.freedesktop.login1 label="@{p_systemd_logind}"
+
+  dbus send bus=system path=/org/freedesktop/home1
+       interface=org.freedesktop.home1.Manager
+       member=GetUserRecordByName
+       peer=(name=org.freedesktop.home1, label="@{p_systemd_homed}"),
 
   @{exec_path} mr,
 

@@ -9,13 +9,17 @@ include <tunables/global>
 @{exec_path} = @{bin}/xfce4-power-manager
 profile xfce-power-manager @{exec_path} flags=(attach_disconnected) {
   include <abstractions/base>
+  include <abstractions/bus/system/org.freedesktop.PolicyKit1>
   include <abstractions/fontconfig-cache-read>
-  include <abstractions/bus-session>
-  include <abstractions/xfce>
+  include <abstractions/login-observe>
   include <abstractions/nameservice-strict>
+  include <abstractions/upower-observe>
+  include <abstractions/xfce>
 
   #aa:dbus own bus=session name=org.xfce.PowerManager
   #aa:dbus own bus=session name=org.freedesktop.PowerManagement
+
+  #aa:dbus talk bus=system name=org.freedesktop.login1 label="@{p_systemd_logind}"
 
   @{exec_path} mr,
 

@@ -37,11 +37,6 @@
        member={Inhibit,UnInhibit,SimulateUserActivity}
        peer=(name=@{busname}, label=gjs),
 
-  dbus send bus=system path=/org/freedesktop/login1
-       interface=org.freedesktop.login1.Manager
-       member=Inhibit
-       peer=(name=org.freedesktop.login1, label=systemd-logind),
-
   # Login session manager
   dbus send bus=system path=/org/freedesktop/login1
        interface=org.freedesktop.login1.Manager

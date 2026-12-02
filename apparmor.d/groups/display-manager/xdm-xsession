@@ -106,6 +106,8 @@ profile xdm-xsession @{exec_path} {
 
     @{bin}/dbus-update-activation-environment mr,
 
+    owner @{HOME}/.xsession-errors w, # file_inherit
+
     owner @{user_share_dirs}/sddm/xorg-session.log rw,
 
     include if exists <local/xdm-xsession_dbus>
@@ -114,6 +116,8 @@ profile xdm-xsession @{exec_path} {
   profile systemctl {
     include <abstractions/base>
     include <abstractions/app/systemctl>
+
+    owner @{HOME}/.xsession-errors w, # file_inherit
 
     include if exists <local/xdm-xsession_systemctl>
   }

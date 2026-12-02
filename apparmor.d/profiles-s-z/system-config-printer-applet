@@ -13,10 +13,13 @@ profile system-config-printer-applet @{exec_path} {
   include <abstractions/bus-session>
   include <abstractions/bus-system>
   include <abstractions/nameservice-strict>
+  include <abstractions/network/out/ipp>
   include <abstractions/python>
 
-  network inet stream,
-  network inet6 stream,
+  unix bind type=stream addr=@printer-applet-lock-user-user,
+
+  dbus bind bus=system name=com.redhat.NewPrinterNotification,
+  dbus bind bus=system name=com.redhat.PrinterDriversInstaller,
 
   @{exec_path} mrix,
 
