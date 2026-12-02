@@ -9,11 +9,13 @@ include <tunables/global>
 @{exec_path} = @{lib}/{,@{multiarch}/}tumbler-1/tumblerd
 profile tumblerd @{exec_path} {
   include <abstractions/base>
+  include <abstractions/cgroup-limits>
   include <abstractions/desktop>
   include <abstractions/fontconfig-cache-read>
+  include <abstractions/graphics>
   include <abstractions/gstreamer>
   include <abstractions/nameservice-strict>
-  include <abstractions/cgroup-limits>
+  include <abstractions/network/netlink>
   include <abstractions/thumbnails-cache-write>
 
   #aa:dbus own bus=session name=org.freedesktop.thumbnails.Cache1
@@ -22,18 +24,24 @@ profile tumblerd @{exec_path} {
 
   @{exec_path} mr,
 
+  @{bin}/folder-thumbnailer      PUx,
   @{bin}/gdk-pixbuf-thumbnailer rPx,
 
   /usr/share/backgrounds/xfce/{,**} r,
   /usr/share/thumbnailers/{,**} r,
+  /usr/share/wallpaper/** r,
 
   /etc/fstab r,
   /etc/xdg/tumbler/* r,
 
   owner /tmp/tumbler-@{rand6}.png r,
   owner /tmp/tumbler-@{rand6}.??? w,
+  owner @{tmp}/Screenshot_*.png w,
 
   owner @{PROC}/@{pid}/mountinfo r,
+
+  /dev/media@{int} r,
+  /dev/video@{int} rw,
 
   include if exists <local/tumblerd>
 }

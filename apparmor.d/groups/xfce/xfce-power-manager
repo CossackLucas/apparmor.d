@@ -19,7 +19,8 @@ profile xfce-power-manager @{exec_path} flags=(attach_disconnected) {
 
   @{exec_path} mr,
 
-  @{bin}/xfpm-power-backlight-helper rPx,
+  @{bin}/pkexec Cx -> pkexec,
+  @{sbin}/xfpm-power-backlight-helper rPx,
 
   /etc/xdg/autostart/xfce4-power-manager.desktop r,
 
@@ -27,6 +28,17 @@ profile xfce-power-manager @{exec_path} flags=(attach_disconnected) {
   owner @{PROC}/@{pid}/stat r,
 
   @{att}@{run}/systemd/inhibit/@{int}.ref rw,
+
+  profile pkexec {
+    include <abstractions/base>
+    include <abstractions/app/pkexec>
+
+    ptrace read peer=xfce-power-manager,
+
+    @{sbin}/xfpm-power-backlight-helper Px,
+
+    include if exists <local/xfce-power-manager_pkexec>
+  }
 
   include if exists <local/xfce-power-manager>
 }

@@ -40,6 +40,8 @@ profile xfce-session @{exec_path} flags=(attach_disconnected) {
   /etc/xdg/autostart/ r,
   /etc/xdg/autostart/*.desktop r,
 
+  owner @{HOME}/.ICEauthority w,
+
   owner @{user_cache_dirs}/sessions/{,**} rw,
   owner @{user_config_dirs}/autostart/ r,
   owner @{user_config_dirs}/autostart/*.desktop r,
@@ -63,6 +65,8 @@ profile xfce-session @{exec_path} flags=(attach_disconnected) {
     include <abstractions/base>
 
     @{bin}/dbus-update-activation-environment mr,
+
+    owner @{HOME}/.xsession-errors w,
 
     owner @{user_share_dirs}/sddm/xorg-session.log rw,
 

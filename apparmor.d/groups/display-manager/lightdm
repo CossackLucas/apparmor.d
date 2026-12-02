@@ -65,12 +65,14 @@ profile lightdm @{exec_path} flags=(attach_disconnected) {
   /etc/lightdm/{,**} r,
   /etc/shells r,
 
-  /var/cache/lightdm/dmrc/*.dmrc* rw,
+  /var/cache/lightdm/dmrc/{,*.dmrc*} rw,
   /var/lib/lightdm/{,**} rw,
   /var/lib/lightdm-data/{,**} rw,
   @{log}/lightdm/{,**} rw,
 
-  owner @{HOME}/.dmrc r,
+  owner @{HOME}/.dmrc rw,
+  owner @{HOME}/.dmrc.@{rand6} rw,
+  owner @{HOME}/.xsession-errors.old rw,
 
         @{run}/faillock/ rw,
         @{run}/faillock/@{user} rwk,
