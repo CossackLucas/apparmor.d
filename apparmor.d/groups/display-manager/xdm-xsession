@@ -56,6 +56,8 @@ profile xdm-xsession @{exec_path} {
   @{bin}/gnome-session                      rix,
   @{bin}/gsettings                          rPx,
 
+  @{bin}/startxfce4 Px,
+
   @{etc_ro}/X11/xdm/sys.xsession                    rix,
   @{etc_ro}/X11/xinit/xinitrc.d/50-systemd-user.sh  rix,
   @{etc_ro}/X11/xinit/xinitrc.d/xdg-user-dirs.sh    rix,

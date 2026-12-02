@@ -27,14 +27,20 @@ profile xfdesktop @{exec_path} {
   /usr/share/xfce4/helpers/{,*.desktop} r,
   /usr/share/desktop-directories/{,*.directory} r,
   /usr/share/backgrounds/xfce/{,**} r,
+  /usr/share/wallpapers/** r,
 
   /etc/fstab r,
+  /etc/xdg/Thunar/uca.xml r,
 
+  owner @{HOME}/@{XDG_DESKTOP_DIR}/ w,
   owner @{HOME}/@{XDG_DESKTOP_DIR}/{,**} r,
 
   owner @{user_config_dirs}/Thunar/{,**} rw,
   owner @{user_config_dirs}/xfce4/desktop/{,**} rw,
 
+  @{run}/mount/utab r,
+
+  owner @{PROC}/@{pid}/cgroup r,
   owner @{PROC}/@{pid}/mountinfo r,
 
   deny @{user_share_dirs}/gvfs-metadata/{,*} r,

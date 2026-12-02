@@ -14,6 +14,7 @@ profile xfce-terminal @{exec_path} {
   include <abstractions/consoles>
   include <abstractions/dconf-write>
   include <abstractions/graphics>
+  include <abstractions/gvfs-metadata>
   include <abstractions/nameservice-strict>
   include <abstractions/xfce>
 
@@ -40,6 +41,8 @@ profile xfce-terminal @{exec_path} {
   /etc/fstab r,
   /etc/xdg/ r,
   /etc/xdg/xfce4/ r,
+
+  / r,
 
   owner @{user_config_dirs}/xfce4/ r,
   owner @{user_config_dirs}/xfce4/terminal/{,**} r,

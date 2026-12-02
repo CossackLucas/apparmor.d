@@ -10,11 +10,19 @@ include <tunables/global>
 profile xfce-appfinder @{exec_path} {
   include <abstractions/base>
   include <abstractions/app-launcher-user>
+  include <abstractions/nameservice-strict>
   include <abstractions/xfce>
 
   @{exec_path} mr,
 
+  /etc/xdg/menus/xfce-applications.menu r,
+
   owner @{user_cache_dirs}/xfce4/appfinder/{,**} rw,
+
+  owner @{PROC}/@{pid}/cgroup r,
+
+  # Silencer
+  deny @{user_share_dirs}/gvfs-metadata/* r,
 
   include if exists <local/xfce-appfinder>
 }

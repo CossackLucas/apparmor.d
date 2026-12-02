@@ -873,6 +873,7 @@ wqlat-bpfcc
 writeback.bt
 wrmsr
 wsdd
+xfpm-power-backlight-helper
 xfs_
 xfs_admin
 xfs_bmap
