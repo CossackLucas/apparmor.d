@@ -16,6 +16,7 @@ profile polkit-agent-helper @{exec_path} flags=(attach_disconnected) {
   include <abstractions/consoles>
   include <abstractions/devices-u2f>
   include <abstractions/nameservice-strict>
+  include <abstractions/network/netlink>
 
   capability audit_write,
   capability chown,
@@ -27,12 +28,10 @@ profile polkit-agent-helper @{exec_path} flags=(attach_disconnected) {
   capability sys_nice,
   capability sys_ptrace, # optional: no audit
 
-  network netlink raw,
-
   ptrace read peer=@{p_systemd},
   ptrace read peer=gnome-shell,
   ptrace read peer=pkttyagent,
-  ptrace read peer=polkit-kde-authentication-agent,
+  ptrace read peer=polkit-*-authentication-agent,
 
   signal receive set=(term kill) peer=flatpak,
   signal receive set=(term kill) peer=pkexec,
