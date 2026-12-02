@@ -18,6 +18,7 @@ profile xfce-panel @{exec_path} {
   include <abstractions/nameservice-strict>
   include <abstractions/xfce>
 
+  ptrace (read) peer=thunar,
   ptrace (read) peer=xfce-terminal,
 
   #aa:dbus own bus=session name=org.xfce.Panel
@@ -27,6 +28,7 @@ profile xfce-panel @{exec_path} {
 
   @{bin}/exo-open                                     rix,
   @{bin}/xfce4-mime-helper                            rix,
+  @{sbin}/xfpm-power-backlight-helper                  Px,
   @{lib}/{,@{multiarch}/}xfce4/panel/wrapper-2.0      rix,
   @{lib}/@{multiarch}/glib-@{version}/gio-launch-desktop  rix,
   @{lib}/gio-launch-desktop                           rix,
@@ -47,6 +49,9 @@ profile xfce-panel @{exec_path} {
   owner @{user_config_dirs}/xfce4/panel/{,**} rw,
 
   owner @{tmp}/gdkpixbuf-xpm-tmp.@{rand6} w,
+
+  @{run}/systemd/sessions/@{int} r,
+  @{run}/systemd/users/@{uid} r,
 
         @{PROC}/cmdline r,
   owner @{PROC}/@{pid}/cgroup r,
