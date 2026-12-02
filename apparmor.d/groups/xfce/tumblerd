@@ -7,7 +7,7 @@ abi <abi/5.0>,
 include <tunables/global>
 
 @{exec_path} = @{lib}/{,@{multiarch}/}tumbler-1/tumblerd
-profile tumblerd @{exec_path} {
+profile tumblerd @{exec_path} flags=(attach_disconnected) {
   include <abstractions/base>
   include <abstractions/cgroup-limits>
   include <abstractions/desktop>

@@ -17,8 +17,16 @@ profile xfce-session @{exec_path} flags=(attach_disconnected) {
   include <abstractions/xfce>
 
   signal (receive) set=(term) peer=lightdm,
+  signal (send)    set=(term) peer=ssh-agent,
 
   #aa:dbus own bus=session name=org.xfce.SessionManager
+
+  #aa:dbus talk bus=system name=org.freedesktop.login1 label="@{p_systemd_logind}"
+
+  dbus send bus=system path=/org/freedesktop/DisplayManager/Seat@{int}
+       interface=org.freedesktop.DBus.Properties
+       member=GetAll
+       peer=(name=@{busname}, label=lightdm),
 
   @{exec_path} mr,
 
@@ -63,6 +71,7 @@ profile xfce-session @{exec_path} flags=(attach_disconnected) {
 
   profile dbus flags=(attach_disconnected) {
     include <abstractions/base>
+    include <abstractions/bus-session>
 
     @{bin}/dbus-update-activation-environment mr,
 

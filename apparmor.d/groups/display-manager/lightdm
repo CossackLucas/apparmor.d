@@ -10,10 +10,12 @@ include <tunables/global>
 @{exec_path} = @{bin}/lightdm
 profile lightdm @{exec_path} flags=(attach_disconnected) {
   include <abstractions/base>
+  include <abstractions/accounts-observe>
   include <abstractions/authentication>
   include <abstractions/desktop>
   include <abstractions/fontconfig-cache-read>
   include <abstractions/nameservice-strict>
+  include <abstractions/network/netlink>
   include <abstractions/wutmp>
 
   capability audit_write,
@@ -29,14 +31,19 @@ profile lightdm @{exec_path} flags=(attach_disconnected) {
   capability sys_resource,
   capability sys_tty_config,
 
-  network netlink raw,
-
   signal (receive) set=(usr1) peer=xorg,
   signal (send) set=(term) peer=lightdm-*-greeter,
   signal (send) set=(term) peer=xfce-session,
   signal (send) set=(term) peer=xorg,
 
   #aa:dbus own bus=system name=org.freedesktop.DisplayManager
+
+  #aa:dbus talk bus=system name=org.freedesktop.login1 label="@{p_systemd_logind}"
+
+  dbus send bus=system path=/org/freedesktop/home1
+       interface=org.freedesktop.home1.Manager
+       member=GetUserRecordByName
+       peer=(name=org.freedesktop.home1, label="@{p_systemd_homed}"),
 
   @{exec_path} mrix,
 
@@ -78,6 +85,7 @@ profile lightdm @{exec_path} flags=(attach_disconnected) {
         @{run}/faillock/@{user} rwk,
         @{run}/lightdm.pid rw,
         @{run}/lightdm/{,**} rw,
+        @{run}/systemd/io.systemd.Login rw,
   owner @{run}/systemd/sessions/*.ref rw,
 
         @{PROC}/1/limits r,

@@ -9,13 +9,14 @@ include <tunables/global>
 @{exec_path} = @{bin}/xfce4-panel @{lib}/{,@{multiarch}/}xfce4/panel/wrapper-2.0
 profile xfce-panel @{exec_path} {
   include <abstractions/base>
-  include <abstractions/bus-session>
-  include <abstractions/fontconfig-cache-read>
-  include <abstractions/thumbnails-cache-read>
   include <abstractions/app-launcher-user>
   include <abstractions/audio-client>
+  include <abstractions/bus-session>
   include <abstractions/dconf-write>
+  include <abstractions/fontconfig-cache-read>
+  include <abstractions/login-observe>
   include <abstractions/nameservice-strict>
+  include <abstractions/thumbnails-cache-read>
   include <abstractions/xfce>
 
   ptrace (read) peer=thunar,
@@ -23,6 +24,8 @@ profile xfce-panel @{exec_path} {
 
   #aa:dbus own bus=session name=org.xfce.Panel
   #aa:dbus own bus=session name=org.kde.StatusNotifierWatcher
+
+  #aa:dbus talk bus=system name=org.freedesktop.login1 label="@{p_systemd_logind}"
 
   @{exec_path} mr,
 
