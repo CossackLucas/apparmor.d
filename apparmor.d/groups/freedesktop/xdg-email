@@ -15,14 +15,16 @@ profile xdg-email @{exec_path} flags=(attach_disconnected) {
 
   @{exec_path}  r,
 
-  @{bin}/dbus-send            Cx -> bus,
-  @{bin}/gdbus                Cx -> bus,
-  @{bin}/kreadconfig{,5}      Px,
-  @{bin}/xdg-mime             Px,
-  @{bin}/xprop                Px,
+  @{bin}/dbus-send         Cx -> bus,
+  @{bin}/echo             rix,
+  @{bin}/gdbus             Cx -> bus,
+  @{bin}/kreadconfig{,5,6} Px,
+  @{bin}/tail             rix,
+  @{bin}/xdg-mime          Px,
+  @{bin}/xprop             Px,
 
-  @{open_path}                Px -> child-open-email,
-  @{thunderbird_path}         Px,
+  @{open_path}        Px -> child-open-email,
+  @{thunderbird_path} Px,
 
   profile bus flags=(attach_disconnected) {
     include <abstractions/base>

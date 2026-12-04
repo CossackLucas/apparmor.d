@@ -53,7 +53,7 @@ profile plasma-discover @{exec_path} flags=(attach_disconnected,mediate_deleted)
   @{bin}/gpgconf                 rCx -> gpg,
   @{bin}/gpgsm                   rCx -> gpg,
   @{bin}/kplymouththemeinstaller rPx,
-  @{bin}/kreadconfig{,5}         rPx,
+  @{bin}/kreadconfig{,5,6}       rPx,
   @{bin}/krunner-plugininstaller rPx,
   @{bin}/sddmthemeinstaller       Px,
   @{bin}/servicemenuinstaller     Px,
