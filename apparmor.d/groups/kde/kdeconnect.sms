@@ -1,0 +1,61 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{bin}/kdeconnect-sms
+profile kdeconnect.sms @{exec_path} flags=(attach_disconnected,mediate_deleted) {
+  include <abstractions/base>
+  include <abstractions/cgroup-limits>
+  include <abstractions/common/kde>
+  include <abstractions/disks-read>
+  include <abstractions/kde-globals-write>
+  include <abstractions/kde-sonnet>
+  include <abstractions/nameservice-strict>
+  include <abstractions/network/netlink>
+
+  signal send set=term peer=kioworker,
+
+  @{exec_path} mr,
+
+  @{bin}/net      rPUx,
+  @{bin}/testparm rPUx,
+
+  #aa:exec kioworker
+
+  /usr/share/thumbnailers/{,*} r,
+
+  /etc/fstab r,
+
+  / r,
+  @{HOMEDIRS}/ r,
+  @{MOUNTS}/ r,
+  @{bin}/ r,
+
+  owner @{HOME}/{,**/} r,
+
+  owner @{user_config_dirs}/kioslaverc r,
+  owner @{user_config_dirs}/kservicemenurc r,
+
+  owner @{user_share_dirs}/kpeople/persondb rwk,
+  owner @{user_share_dirs}/kpeoplevcard/{,kdeconnect-@{hex32}}/ r,
+  owner @{user_share_dirs}/kpeoplevcard/kdeconnect-@{hex32}/* r,
+  owner @{user_share_dirs}/user-places.xbel r,
+
+  owner @{run}/user/@{uid}/#@{int} rw,
+  owner @{run}/user/@{uid}/kdeconnect.sms@{rand6}.@{int}.kioworker.socket rwl -> @{run}/user/@{uid}/#@{int},
+
+        @{PROC}/version r,
+  owner @{PROC}/@{pid}/mountinfo r,
+  owner @{PROC}/@{pid}/mounts r,
+
+  @{sys}/bus/ r,
+  @{sys}/bus/usb/devices/ r,
+
+  include if exists <local/kdeconnect.sms>
+}
+
+# vim:syntax=apparmor

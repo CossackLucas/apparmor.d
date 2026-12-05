@@ -1,0 +1,51 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{bin}/kdeconnect-handler
+profile kdeconnect.handler @{exec_path} {
+  include <abstractions/base>
+  include <abstractions/consoles>
+  include <abstractions/kde-globals-write>
+  include <abstractions/kde-strict>
+  include <abstractions/network/netlink>
+  include <abstractions/qt-settings-write>
+
+  signal send set=term peer=kioworker,
+
+  @{exec_path} mr,
+
+  @{bin}/net      rPUx,
+  @{bin}/testparm rPUx,
+
+  #aa:exec kioworker
+
+  /usr/share/thumbnailers/{,*} r,
+
+  /etc/fstab r,
+
+  owner @{user_config_dirs}/kdeconnect.handlerrc.lock rwk,
+
+  owner @{user_share_dirs}/recently-used.xbel@{atomic} rwlk -> @{user_share_dirs}/#@{int},
+  owner @{user_share_dirs}/user-places.xbel r,
+
+  owner @{user_state_dirs}/kdeconnect.handlerstaterc@{atomic} rwlk -> @{user_state_dirs}/#@{int},
+
+  owner @{run}/user/@{uid}/#@{int} rw,
+  owner @{run}/user/@{uid}/kdeconnect.handler@{rand6}.@{int}.kioworker.socket rwl -> @{run}/user/@{uid}/#@{int},
+
+  @{sys}/bus/ r,
+  @{sys}/bus/usb/devices/ r,
+  @{sys}/class/ r,
+
+        @{PROC}/sys/kernel/random/boot_id r,
+  owner @{PROC}/@{pid}/mountinfo r,
+
+  include if exists <local/kdeconnect.handler>
+}
+
+# vim:syntax=apparmor

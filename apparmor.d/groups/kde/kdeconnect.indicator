@@ -1,0 +1,26 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+# !!! warning "TODO"
+#
+#     Should be tested, as it's an alternative interface for non-KDE desktops (Gnome has GSConnect)
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{bin}/kdeconnect-indicator
+profile kdeconnect.indicator @{exec_path} {
+  include <abstractions/base>
+  include <abstractions/consoles>
+  include <abstractions/kde-strict>
+
+  @{exec_path} mr,
+
+  @{PROC}/sys/kernel/random/boot_id r,
+
+  include if exists <local/kdeconnect.indicator>
+}
+
+# vim:syntax=apparmor
