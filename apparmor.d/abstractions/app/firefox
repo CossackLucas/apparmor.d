@@ -241,8 +241,8 @@
     owner "@{config_dirs}/@{name}/" rw,
     owner "@{config_dirs}/@{name}/Crash Reports/" rw,
     owner "@{config_dirs}/@{name}/Crash Reports/crash_helper_server{,-*}.log" rw,
-    owner @{config_dirs}/@{name}/*.*/minidumps/@{uuid}.dmp w,
-    owner @{config_dirs}/@{name}/*.*/minidumps/@{uuid}.extra w,
+    owner @{config_dirs}/{,@{name}/*.*/}minidumps/@{uuid}.dmp w,
+    owner @{config_dirs}/{,@{name}/*.*/}minidumps/@{uuid}.extra w,
 
     owner @{PROC}/@{pid}/task/ r,
 
@@ -279,16 +279,16 @@
     @{firefox_path}               rPx,
     @{lib_dirs}/minidump-analyzer rPx,
 
-    owner @{config_dirs}/@{name}/*.*/breach-alerts.db-shm r,
-    owner @{config_dirs}/@{name}/*.*/crashes/{,**} rw,
-    owner @{config_dirs}/@{name}/*.*/crashes/events/@{uuid} rw,
-    owner @{config_dirs}/@{name}/*.*/extensions/*.xpi r,
-    owner @{config_dirs}/@{name}/*.*/minidumps/{,**} rw,
-    owner @{config_dirs}/@{name}/*.*/minidumps//@{uuid}.{dmp,extra} r,
-    owner @{config_dirs}/@{name}/*.*/prefs.js r,
-    owner @{config_dirs}/@{name}/*.*/storage-sync-v2.sqlite-shm r,
-    owner @{config_dirs}/@{name}/*.*/storage/default/* r,
-    owner @{config_dirs}/@{name}/*.*/suggest.sqlite-shm r,
+    owner @{config_dirs}/{,@{name}/*.*/}breach-alerts.db-shm r,
+    owner @{config_dirs}/{,@{name}/*.*/}crashes/{,**} rw,
+    owner @{config_dirs}/{,@{name}/*.*/}crashes/events/@{uuid} rw,
+    owner @{config_dirs}/{,@{name}/*.*/}extensions/*.xpi r,
+    owner @{config_dirs}/{,@{name}/*.*/}minidumps/{,**} rw,
+    owner @{config_dirs}/{,@{name}/*.*/}minidumps//@{uuid}.{dmp,extra} r,
+    owner @{config_dirs}/{,@{name}/*.*/}prefs.js r,
+    owner @{config_dirs}/{,@{name}/*.*/}storage-sync-v2.sqlite-shm r,
+    owner @{config_dirs}/{,@{name}/*.*/}storage/default/* r,
+    owner @{config_dirs}/{,@{name}/*.*/}suggest.sqlite-shm r,
     owner @{config_dirs}/@{name}/Crash?Reports/{,**} rwk,
     owner @{config_dirs}/@{name}/Pending?Pings/@{uuid}.json w,
     owner @{config_dirs}/@{name}/Profile*/*.sqlite-shm r,
@@ -334,7 +334,7 @@
     owner @{cache_dirs}/@{name}/*/startupCache/scriptCache-* r,
     owner @{cache_dirs}/@{name}/*/startupCache/startupCache* r,
 
-    owner @{config_dirs}/@{name}/*/.parentlock rw,
+    owner @{config_dirs}/{,@{name}/*/}.parentlock rw,
     owner @{config_dirs}/*/.parentlock rw,
     owner @{config_dirs}/@{name}/*.*/extensions/*.xpi r,
 
@@ -349,7 +349,7 @@
     deny network inet stream,
     deny network inet6 stream,
     deny @{cache_dirs}/@{name}/*/cache2/** rw,
-    deny @{config_dirs}/@{name}/*/[^.]** r,
+    deny @{config_dirs}/{,@{name}/*/}[^.]** rw,
 
     include if exists <abstractions/app/firefox_gxtest.d>
   }

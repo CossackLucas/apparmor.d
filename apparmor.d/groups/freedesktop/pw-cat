@@ -1,0 +1,32 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path}  = @{bin}/pw-cat
+@{exec_path} += @{bin}/pw-{dsdplay,midi{,2}play,midi{,2}record,play,record}
+
+profile pw-cat @{exec_path} flags=(attach_disconnected) {
+  include <abstractions/base>
+  include <abstractions/audio-client>
+  include <abstractions/bus-session>
+  include <abstractions/consoles>
+  include <abstractions/nameservice-strict>
+  include <abstractions/sys/dmi>
+
+  # ToDo: remove audit after profiling
+  audit @{exec_path} mr,
+
+  priority=-1 audit @{bin}/** PUx,
+  priority=-1 audit @{lib}/** PUx,
+
+  owner @{PROC}/@{pid}/task/@{tid}/comm rw,
+
+  include if exists <local/pw-cat>
+}
+
+# vim:syntax=apparmor
+

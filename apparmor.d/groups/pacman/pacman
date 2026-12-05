@@ -41,6 +41,7 @@ profile pacman @{exec_path} flags=(attach_disconnected) {
   ptrace read,
 
   signal send,
+  signal receive set=term         peer=octopi//killall,
   signal receive set=(term winch) peer=makepkg//sudo,
   signal receive set=(term winch) peer=yay//sudo,
 
@@ -132,6 +133,9 @@ profile pacman @{exec_path} flags=(attach_disconnected) {
   owner @{PROC}/@{pid}/mounts r,
 
   owner /dev/pts/@{u16} rw,
+
+  # Inherit Silencer
+  deny @{user_share_dirs}/sounds/** r,
 
   profile gpg {
     include <abstractions/base>
@@ -242,6 +246,8 @@ profile pacman @{exec_path} flags=(attach_disconnected) {
     /usr/local/ r,
     /usr/local/lib/ r,
 
+    /usr/share/dotnet/**.so r,
+
     /opt/**/@{lib}/ r,
     /opt/**/@{lib}/@{multiarch}/ r,
     /opt/**/@{lib}/**.so* r,
@@ -259,8 +265,11 @@ profile pacman @{exec_path} flags=(attach_disconnected) {
 
   profile run {
     include <abstractions/base>
+    include <abstractions/consoles>
 
     capability net_admin,
+
+    signal receive set=term peer=pacman//systemctl,
 
     @{bin}/systemd-run r,
 

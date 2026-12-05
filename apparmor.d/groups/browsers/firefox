@@ -14,6 +14,10 @@ include <tunables/global>
 @{cache_dirs} = @{user_cache_dirs}/mozilla/
 @{path} = /org/mozilla/firefox
 
+if ${PSD} {
+  @{config_dirs} += @{run}/user/@{uid}/psd/@{user}-firefox-*/
+}
+
 @{exec_path} = @{bin}/@{name} @{lib_dirs}/@{name}
 profile firefox @{exec_path} flags=(attach_disconnected) {
   include <abstractions/base>
@@ -23,6 +27,10 @@ profile firefox @{exec_path} flags=(attach_disconnected) {
 
   signal send set=(term, kill) peer=firefox//&keepassxc-proxy,
   signal send set=term         peer=plasma-browser-integration-host,
+
+  if ${PSD} {
+    signal receive set=kill         peer=psd//pkill,
+  }
 
   unix type=seqpacket addr=@gecko-crash-helper-pipe.@{int},
 
@@ -53,7 +61,7 @@ profile firefox @{exec_path} flags=(attach_disconnected) {
   @{lib}/@{multiarch}/qt5/plugins/kf5/org.kde.kwindowsystem.platforms/KF5WindowSystemX11Plugin.so mr,
   @{lib}/mozilla/plugins/ r,
   @{lib}/mozilla/plugins/*.so mr,
-  @{config_dirs}/firefox/*.*/gmp-widevinecdm/@{version}.@{int}/libwidevinecdm.so mr,
+  @{config_dirs}/{,firefox/*.*/}gmp-widevinecdm/@{version}.@{int}/libwidevinecdm.so mr,
 
   # Desktop integration
   @{bin}/gnome-browser-connector-host                rPx,
@@ -94,6 +102,7 @@ profile firefox @{exec_path} flags=(attach_disconnected) {
   owner @{tmp}/MozillaBackgroundTask-*/.parentlock k,
   owner @{tmp}/MozillaBackgroundTask-*/{**,} rw,
   owner @{tmp}/Mozillato-be-removed-cachePurge-{@{hex15},@{hex16}} rwk,
+  owner @{tmp}/security_state/ rw,
 
   owner /var/tmp/dbTemp.@{rand6}/ rw,
 
