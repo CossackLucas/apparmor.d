@@ -10,6 +10,7 @@ include <tunables/global>
 @{exec_path} += @{lib}/kf5/kioslave5 @{lib}/@{multiarch}/{,libexec/}kf5/kioslave5
 profile kioworker @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   include <abstractions/base>
+  include <abstractions/avahi-observe>
   include <abstractions/deny-sensitive-home>
   include <abstractions/devices-usb>
   include <abstractions/fontconfig-cache-write>
@@ -31,6 +32,8 @@ profile kioworker @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   mqueue getattr type=posix,
 
   signal receive set=term,
+
+  ptrace read,
 
   #aa:dbus talk bus=session name=org.kde.kded5 path=/kded label=kded
 
@@ -60,10 +63,11 @@ profile kioworker @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   @{etc_ro}/ssh/ssh_config.d/{,*} r,
   /etc/ssh/ssh_known_hosts r,
 
-  /etc/fstab r,
+  /etc/samba/smb.conf r,
   /etc/sysconfig/proxy r,
   /etc/xdg/kioslaverc r,
   /etc/xdg/menus/{,**} r,
+  @{etc_rw}/* r,
 
   owner /var/cache/samba/gencache.tdb w,
 
@@ -113,20 +117,30 @@ profile kioworker @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   owner @{user_share_dirs}/kactivitymanagerd/resources/database-wal rw,
   owner @{user_share_dirs}/kservices{5,6}/{,**} r,
 
+        @{tmp}/packagekit-alpm-updates r,
   owner @{tmp}/#@{int} rw,
 
         @{run}/mount/utab r,
+        @{run}/libvirtd.pid r,
+        @{run}/nmbd.pid r,
+        @{run}/qga.state r,
+        @{run}/smbd.pid r,
         @{run}/sshd.pid r,
         @{run}/utmp r,
   owner @{run}/user/@{uid}/kio_*.socket rwl -> @{run}/user/@{uid}/#@{int},
   owner @{run}/user/@{uid}/kioworker*.kioworker.socket rwl -> @{run}/user/@{uid}/#@{int},
 
         @{PROC}/cmdline r,
+  owner @{PROC}/@{pid}/*/ r,
   owner @{PROC}/@{pid}/cmdline r,
   owner @{PROC}/@{pid}/mountinfo r,
   owner @{PROC}/@{pid}/mounts r,
 
   /dev/tty r,
+  
+  # Block some sensitive /etc/ files
+  deny /etc/shadow r,
+  deny /etc/sudoers r,
 
   profile ddjvu {
     include <abstractions/base>
@@ -138,7 +152,7 @@ profile kioworker @{exec_path} flags=(attach_disconnected,mediate_deleted) {
     /usr/share/djvu/osi/** r,
 
     #aa:lint ignore=too-wide
-    @{MOUNTS}/** r,
+          @{MOUNTS}/** r,
     owner @{HOME}/** r,
 
     include if exists <local/kioworker_ddjvu>
@@ -159,7 +173,7 @@ profile kioworker @{exec_path} flags=(attach_disconnected,mediate_deleted) {
     /etc/paperspecs r,
 
     #aa:lint ignore=too-wide
-    @{MOUNTS}/** r,
+          @{MOUNTS}/** r,
     owner @{HOME}/** r,
 
     owner @{tmp}/gs_@{rand6} rw,

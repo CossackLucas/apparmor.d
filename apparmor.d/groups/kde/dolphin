@@ -22,19 +22,19 @@ profile dolphin @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   include <abstractions/fontconfig-cache-read>
   include <abstractions/kde-export-settings>
   include <abstractions/nameservice-strict>
+  include <abstractions/network/netlink>
   include <abstractions/recent-documents-write>
   include <abstractions/ssl_certs>
   include <abstractions/thumbnails-cache-write>
 
-  network netlink raw,
-
-  mqueue getattr type=posix,
+  mqueue (getattr r) type=posix /att/dolphin/,
 
   signal send set=hup peer=@{p_systemd},
   signal send set=term peer=kioworker,
 
   ptrace read peer=@{p_systemd},
   ptrace read peer=okular,
+  ptrace read peer=plasmashell,
 
   #aa:dbus own bus=session name=org.freedesktop.FileManager1
   #aa:dbus own bus=session name=org.kde.dolphin-@{int}
@@ -105,7 +105,7 @@ profile dolphin @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   owner @{user_share_dirs}/kactivitymanagerd/resources/database{,-shm} k,
   owner link @{user_share_dirs}/user-places.xbel* -> @{user_share_dirs}/#@{int},
 
-  owner @{user_state_dirs}/UserFeedback.org.kde.dolphin@{atomic} lk -> @{user_state_dirs}/#@{int},
+  owner @{user_state_dirs}/kiostaterc@{atomic} lk -> @{user_state_dirs}/#@{int},
 
   owner @{tmp}/#@{int} rwk,
   owner @{tmp}/dolphin.@{rand6} rwl -> @{tmp}/#@{int},
@@ -133,13 +133,10 @@ profile dolphin @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   owner @{sys}/fs/cgroup/user.slice/user-@{uid}.slice/user@@{uid}.service/app.slice/app-org.kde.dolphin-@{int}.scope/tab(@{int}).scope/cgroup.procs w,
 
         @{PROC}/@{pids}/task/@{tid}/children r,
-  owner @{PROC}/@{pid}/cgroup r,
-  owner @{PROC}/@{pid}/cmdline r,
   owner @{PROC}/@{pid}/environ r,
   owner @{PROC}/@{pid}/fdinfo/@{int} r,
   owner @{PROC}/@{pid}/mountinfo r,
   owner @{PROC}/@{pid}/mounts r,
-  owner @{PROC}/@{pid}/stat r,
 
   /dev/ptmx rw,
 
