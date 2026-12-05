@@ -9,6 +9,7 @@ include <tunables/global>
 @{exec_path} = @{bin}/xfdesktop
 profile xfdesktop @{exec_path} {
   include <abstractions/base>
+  include <abstractions/accounts-observe>
   include <abstractions/app-launcher-user>
   include <abstractions/bus-session>
   include <abstractions/fontconfig-cache-read>
@@ -17,6 +18,8 @@ profile xfdesktop @{exec_path} {
   include <abstractions/xfce>
 
   #aa:dbus own bus=session name=org.xfce.xfdesktop
+  
+  #aa:dbus talk bus=system name=org.freedesktop.Accounts label="@{p_accounts_daemon}"
 
   @{exec_path} mr,
 
@@ -27,14 +30,20 @@ profile xfdesktop @{exec_path} {
   /usr/share/xfce4/helpers/{,*.desktop} r,
   /usr/share/desktop-directories/{,*.directory} r,
   /usr/share/backgrounds/xfce/{,**} r,
+  /usr/share/wallpapers/** r,
 
   /etc/fstab r,
+  /etc/xdg/Thunar/uca.xml r,
 
+  owner @{HOME}/@{XDG_DESKTOP_DIR}/ w,
   owner @{HOME}/@{XDG_DESKTOP_DIR}/{,**} r,
 
   owner @{user_config_dirs}/Thunar/{,**} rw,
   owner @{user_config_dirs}/xfce4/desktop/{,**} rw,
 
+  @{run}/mount/utab r,
+
+  owner @{PROC}/@{pid}/cgroup r,
   owner @{PROC}/@{pid}/mountinfo r,
 
   deny @{user_share_dirs}/gvfs-metadata/{,*} r,

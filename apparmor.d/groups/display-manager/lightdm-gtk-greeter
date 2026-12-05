@@ -10,12 +10,18 @@ include <tunables/global>
 @{exec_path} = @{bin}/lightdm-gtk-greeter
 profile lightdm-gtk-greeter @{exec_path} {
   include <abstractions/base>
+  include <abstractions/accounts-observe>
   include <abstractions/desktop>
-  include <abstractions/fontconfig-cache-read>
+  include <abstractions/fontconfig-cache-write>
   include <abstractions/graphics>
   include <abstractions/nameservice-strict>
 
   signal (receive) set=(term, kill) peer=lightdm,
+
+  dbus send bus=system path=/org/freedesktop/DisplayManager
+       interface=org.freedesktop.DBus.Properties
+       member=Get
+       peer=(name=org.freedesktop.DisplayManager, label=lightdm),
 
   @{exec_path} mr,
 
@@ -34,6 +40,9 @@ profile lightdm-gtk-greeter @{exec_path} {
   /var/lib/lightdm/{,**} rw,
   @{log}/lightdm/{,**} rw,
 
+  @{sys}/fs/cgroup/user.slice/user-964.slice/session-c@{int}.scope/cpu.max r,
+
+  owner @{PROC}/@{pid}/cgroup r,
   owner @{PROC}/@{pid}/fd/ r,
 
   profile systemd {

@@ -13,6 +13,7 @@ profile xfwm @{exec_path} {
   include <abstractions/audio-client>
   include <abstractions/fontconfig-cache-write>
   include <abstractions/graphics>
+  include <abstractions/gvfs-metadata>
   include <abstractions/nameservice-strict>
   include <abstractions/xfce>
 
@@ -20,7 +21,13 @@ profile xfwm @{exec_path} {
 
   /usr/share/xfwm4/{,**} r,
 
+  / r,
+
   owner @{user_cache_dirs}/sessions/xfwm4-*.state rw,
+
+  owner @{user_config_dirs}/xfce4/xfwm4/ w,
+
+  owner @{PROC}/@{pid}/cgroup r,
 
   include if exists <local/xfwm>
 }

@@ -11,11 +11,21 @@ profile xfce-about @{exec_path} {
   include <abstractions/base>
   include <abstractions/graphics>
   include <abstractions/nameservice-strict>
+  include <abstractions/network/netlink>
   include <abstractions/xfce>
 
   @{exec_path} mr,
 
   @{open_path} rPx -> child-open-help,
+
+  / r,
+
+  @{run}/udev/data/+drm:card@{int}-* r,   # For screen outputs
+  @{run}/udev/data/+pci:* r,              # Identifies all PCI devices (CPU, GPU, Network, Disks, USB, etc.)
+
+  @{sys}/bus/ r,
+
+  owner @{PROC}/@{pid}/cgroup r,
 
   include if exists <local/xfce-about>
 }

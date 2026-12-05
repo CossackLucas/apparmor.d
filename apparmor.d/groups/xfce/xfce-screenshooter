@@ -1,0 +1,48 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{bin}/xfce4-screenshooter
+profile xfce-screenshooter @{exec_path} {
+  include <abstractions/base>
+  include <abstractions/dconf-write>
+  include <abstractions/nameservice-strict>
+  include <abstractions/thumbnails-cache-read>
+  include <abstractions/xfce>
+
+  @{exec_path} mr,
+
+  @{open_path} Cx -> open,
+
+  /etc/fstab r,
+
+  / r,
+
+  owner @{user_config_dirs}/xfce4/xfce4-screenshooter* rw,
+
+  owner @{tmp}/Screenshot_*.png w,
+
+  owner @{PROC}/@{pid}/cgroup r,
+  owner @{PROC}/@{pid}/mountinfo r,
+
+  # Silencer
+  deny @{user_share_dirs}/gvfs-metadata/** r,
+
+  profile open {
+    include <abstractions/base>
+    include <abstractions/app/open>
+
+    @{browsers_path} PUx,
+    @{image_viewers_path} PUx,
+
+    include if exists <local/xfce-screenshooter_open>
+  }
+
+  include if exists <local/xfce-screenshooter>
+}
+
+# vim:syntax=apparmor
