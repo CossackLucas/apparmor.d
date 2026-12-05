@@ -9,7 +9,7 @@
   include <abstractions/nameservice-strict>
   include <abstractions/consoles>
 
-  @{sh_path}                  rix,
+  @{shells_path}              rix,
   @{editor_path}             mrix,
   @{bin}/which{,.debianutils} rix,
 
@@ -23,11 +23,13 @@
 
   owner @{HOME}/.selected_editor r,
   owner @{HOME}/.vim/{after/,}spell/{,**} rw,
+  owner @{HOME}/.vim/tmp/*.{swo,swp} rw,
   owner @{HOME}/.@{editor_names}/** r,
   owner @{HOME}/.@{editor_names}{,.tmp} rw,
   owner @{HOME}/.@{editor_names}rc r,
 
   owner @{HOME}/ r,
+  owner @{user_projects_dirs}/{,**/}.git/rebase-merge/* rw,
   owner @{user_cache_dirs}/ r,
   owner @{user_cache_dirs}/@{editor_names}/{,**} rw,
   owner @{user_config_dirs}/@{editor_names}/{,**} rw,

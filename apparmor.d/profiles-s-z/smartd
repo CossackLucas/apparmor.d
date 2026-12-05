@@ -13,6 +13,8 @@ profile smartd @{exec_path} {
   include <abstractions/base>
   include <abstractions/disks-read>
   include <abstractions/nameservice-strict>
+  include <abstractions/sys/sata>
+  include <abstractions/sys/usb>
 
   capability net_admin,
   capability sys_admin,

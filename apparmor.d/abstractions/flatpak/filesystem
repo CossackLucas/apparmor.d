@@ -31,6 +31,7 @@
   @{run}/host/etc/ld.so.cache r,
   @{run}/host/lib{32,64}/{,**} r,
   @{run}/host/sbin/{,**} r,
+  @{run}/host/root/@{run}/user/@{uid}/gvfs/ r,
   @{run}/host/usr/{,**} r,
 
   # host-etc

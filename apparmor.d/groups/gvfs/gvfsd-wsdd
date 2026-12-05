@@ -25,7 +25,7 @@ profile gvfsd-wsdd @{exec_path} flags=(attach_disconnected) {
   @{exec_path} mr,
 
   @{bin}/env mr,
-  @{bin}/wsdd rPx,
+  @{sbin}/wsdd rPx,
 
         @{run}/mount/utab r,
   owner @{run}/user/@{uid}/gvfsd/socket-@{rand8} rw,

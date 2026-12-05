@@ -58,7 +58,7 @@ profile firefox @{exec_path} flags=(attach_disconnected) {
   # Desktop integration
   @{bin}/gnome-browser-connector-host                rPx,
   @{bin}/gnome-software                              rPx,
-  @{bin}/kreadconfig{,5}                             rPx,
+  @{bin}/kreadconfig{,5,6}                           rPx,
   @{bin}/plasma-browser-integration-host             rPx,
   @{bin}/speech-dispatcher                           rPx,
   @{bin}/update-mime-database                        rPx,
