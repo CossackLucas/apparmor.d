@@ -7,13 +7,15 @@ abi <abi/5.0>,
 
 include <tunables/global>
 
-@{exec_path} = @{bin}/lightdm
+@{exec_path} = @{sbin}/lightdm
 profile lightdm @{exec_path} flags=(attach_disconnected) {
   include <abstractions/base>
+  include <abstractions/accounts-observe>
   include <abstractions/authentication>
   include <abstractions/desktop>
   include <abstractions/fontconfig-cache-read>
   include <abstractions/nameservice-strict>
+  include <abstractions/network/netlink>
   include <abstractions/wutmp>
 
   capability audit_write,
@@ -29,8 +31,6 @@ profile lightdm @{exec_path} flags=(attach_disconnected) {
   capability sys_resource,
   capability sys_tty_config,
 
-  network netlink raw,
-
   signal (receive) set=(usr1) peer=xorg,
   signal (send) set=(term) peer=lightdm-*-greeter,
   signal (send) set=(term) peer=xfce-session,
@@ -38,14 +38,22 @@ profile lightdm @{exec_path} flags=(attach_disconnected) {
 
   #aa:dbus own bus=system name=org.freedesktop.DisplayManager
 
+  #aa:dbus talk bus=system name=org.freedesktop.login1 label="@{p_systemd_logind}"
+
+  dbus send bus=system path=/org/freedesktop/home1
+       interface=org.freedesktop.home1.Manager
+       member=GetUserRecordByName
+       peer=(name=org.freedesktop.home1, label="@{p_systemd_homed}"),
+
   @{exec_path} mrix,
 
   @{sh_path}        rix,
   @{bin}/{,e,f}grep rix,
   @{bin}/df         rix,
+  @{bin}/numlockx    Px,
   @{bin}/rm         rix,
 
-  @{bin}/lightdm-*-greeter    rPUx,
+  @{sbin}/lightdm-*-greeter    rPUx,
   @{bin}/startx                rPx,
   @{bin}/Xorg                  rPx,
   @{bin}/plymouth              rPx,
@@ -55,7 +63,10 @@ profile lightdm @{exec_path} flags=(attach_disconnected) {
   @{lib}/{,at-spi2{,-core}/}at-spi-bus-launcher rPx,
 
   /etc/lightdm/Xsession        rPx,
-  /etc/X11/Xsession            rPx,
+  audit /etc/X11/Xsession            rPx, # ToDo: check and merge with the other
+  @{etc_ro}/X11/xdm/Xreset      Px,
+  @{etc_ro}/X11/xdm/Xsession    Px,
+  @{etc_ro}/X11/xdm/Xstartup    Px,
 
   /usr/share/lightdm/{,**} r,
   /usr/share/wayland-sessions/{,*.desktop} r,
@@ -64,18 +75,23 @@ profile lightdm @{exec_path} flags=(attach_disconnected) {
   /etc/default/locale r,
   /etc/lightdm/{,**} r,
   /etc/shells r,
+  /etc/sysconfig/displaymanager r,
+  /etc/xdg/lightdm/lightdm.conf.d/{,**} r,
 
-  /var/cache/lightdm/dmrc/*.dmrc* rw,
+  /var/cache/lightdm/dmrc/{,*.dmrc*} rw,
   /var/lib/lightdm/{,**} rw,
   /var/lib/lightdm-data/{,**} rw,
   @{log}/lightdm/{,**} rw,
 
-  owner @{HOME}/.dmrc r,
+  owner @{HOME}/.dmrc rw,
+  owner @{HOME}/.dmrc.@{rand6} rw,
+  owner @{HOME}/.xsession-errors.old rw,
 
         @{run}/faillock/ rw,
         @{run}/faillock/@{user} rwk,
         @{run}/lightdm.pid rw,
         @{run}/lightdm/{,**} rw,
+        @{run}/systemd/io.systemd.Login rw,
   owner @{run}/systemd/sessions/*.ref rw,
 
         @{PROC}/1/limits r,
