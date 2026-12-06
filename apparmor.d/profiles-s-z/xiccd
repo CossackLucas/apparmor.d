@@ -1,0 +1,32 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{bin}/xiccd
+profile xiccd @{exec_path} flags=(attach_disconnected) {
+  include <abstractions/base>
+  include <abstractions/bus-system>
+  include <abstractions/consoles>
+  include <abstractions/mime>
+  include <abstractions/X-strict>
+
+  #aa:dbus talk bus=system name=org.freedesktop.ColorManager label="@{p_colord}"
+
+  @{exec_path} mr,
+
+  /etc/udev/hwdb.bin r,
+
+  owner @{user_share_dirs}/icc/ rw,
+
+        @{run}/systemd/coredumpd/kernel rw,
+  @{att}@{run}/systemd/coredumpd/kernel rw,
+
+  include if exists <local/xiccd>
+}
+
+# vim:syntax=apparmor
+
