@@ -1,0 +1,40 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path}  = @{etc_ro}/X11/xdm/GiveDevices
+@{exec_path} += @{etc_ro}/X11/xdm/TakeDevices
+profile xdm-devices @{exec_path} {
+  include <abstractions/base>
+  include <abstractions/consoles>
+  include <abstractions/nameservice-strict>
+
+  capability chown,
+  capability fowner,
+  capability fsetid,
+
+  @{exec_path} mr,
+
+  @{sh_path}   r,
+  @{bin}/chmod        rix,
+  @{bin}/chown        rix,
+  @{sbin}/showconsole rPx,
+
+  / r,
+
+  /etc/ r,
+
+  /usr/ r,
+  /usr/local/ r,
+  /usr/local/lib/ r,
+
+  @{run}/ r,
+
+  include if exists <local/xdm-devices>
+}
+
+# vim:syntax=apparmor
