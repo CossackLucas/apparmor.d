@@ -61,6 +61,11 @@ profile btrfs @{exec_path} flags=(attach_disconnected) {
 
   @{tmp}/libstorage-@{rand6}/tmp-mount-@{rand6}/ r,
 
+  /tmp/sdbootutil.@{rand6}/btrfs.err w, # file_inherit
+
+  /var/tmp/dracut.@{rand6}/systemd-cat w, # file_inherit
+  /var/tmp/dracut.@{rand6}@{w}/systemd-cat w, # file_inherit
+
   @{run}/blkid/blkid.tab{,-@{rand6}} rw,
   @{run}/blkid/blkid.tab.old rwl -> @{run}/blkid/blkid.tab,
   @{run}/snapper-tools-*/ r,
