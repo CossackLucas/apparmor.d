@@ -1,0 +1,26 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{etc_ro}/X11/xdm/Xreset
+profile xdm-xreset @{exec_path} {
+  include <abstractions/base>
+
+  @{exec_path} mr,
+
+  @{sh_path}     r,
+  @{bin}/sessreg Px,
+  @{sbin}/killproc Px,
+
+  @{etc_ro}/X11/xdm/TakeDevices Px,
+
+  /dev/tty rw,
+
+  include if exists <local/xdm-xreset>
+}
+
+# vim:syntax=apparmor
