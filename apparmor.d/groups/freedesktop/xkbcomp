@@ -34,6 +34,7 @@ profile xkbcomp @{exec_path} flags=(attach_disconnected) {
   owner @{user_share_dirs}/xorg/Xorg.@{int}.log w,
 
         /var/lib/{gdm{3,},sddm}/.local/share/xorg/Xorg.@{int}.log w,
+        @{log}/lightdm/seat@{int}-greeter.log w,
         @{log}/Xorg.@{int}.log w,
   owner @{log}/lightdm/x-@{int}.log w,
 

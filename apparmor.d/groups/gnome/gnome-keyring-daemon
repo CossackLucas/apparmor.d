@@ -70,6 +70,8 @@ profile gnome-keyring-daemon @{exec_path} flags=(attach_disconnected) {
   owner @{HOME}/.local/ w,
   owner @{user_share_dirs}/ w,
 
+  owner @{HOME}/.xsession-errors w, # file_inherit
+
   owner @{run}/user/@{uid}/keyring/ rw,
   owner @{run}/user/@{uid}/keyring/* rw,
   owner @{run}/user/@{uid}/ssh-askpass.@{rand6}/{,*} rw,
