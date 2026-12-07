@@ -42,6 +42,8 @@ profile xdg-user-dirs-update @{exec_path} {
   owner @{user_config_dirs}/user-dirs.dirs@{rand6} rw,
   owner @{user_config_dirs}/user-dirs.locale rw,
 
+  owner @{HOME}/.xsession-errors w, # file_inherit
+
   include if exists <local/xdg-user-dirs-update>
 }
 
