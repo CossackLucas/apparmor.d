@@ -1,0 +1,49 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{bin}/kwi
+profile kwi @{exec_path} flags=(attach_disconnected,mediate_deleted) {
+  include <abstractions/base>
+  include <abstractions/common/kde>
+  include <abstractions/consoles>
+  include <abstractions/nameservice-strict>
+
+  signal send set=hup,
+
+  ptrace read,
+
+  @{exec_path} mr,
+
+  # The shell is not confined on purpose.
+  @{shells_path} Ux,
+
+  # Some CLI program can be launched directly from KDE
+  @{browsers_path} Px,
+  @{bin}/btop      Px,
+  @{bin}/htop      Px,
+  @{bin}/micro     PUx,
+  @{bin}/nvtop     Px,
+  @{bin}/vim       Ux,
+
+  /etc/shells r,
+
+  @{bin}/ r,
+
+  owner @{user_config_dirs}/kwiterminalrc@{atomic} rwlk -> @{user_config_dirs}/#@{int},
+
+  owner @{user_share_dirs}/konsole/{,**} r,
+  owner @{user_share_dirs}/recently-used.xbel rl -> @{user_share_dirs}/#@{int},
+
+  owner @{PROC}/@{pid}/mountinfo r,
+
+  /dev/ptmx rw,
+
+  include if exists <local/kwi>
+}
+
+# vim:syntax=apparmor
