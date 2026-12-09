@@ -38,6 +38,7 @@ profile dkms @{exec_path} flags=(attach_disconnected) {
   capability mknod,
   capability setgid,
   capability setuid,
+  capability sys_admin, # for access to extended attributes
 
   ptrace read peer=@{p_systemd},
 
@@ -64,7 +65,8 @@ profile dkms @{exec_path} flags=(attach_disconnected) {
   @{sbin}/update-secureboot-policy rPx,
 
   #aa:only opensuse
-  @{bin}/systemctl Cx -> systemctl, # updating on openSUSE via dkms.service
+  @{bin}/sdbootutil PUx,
+  @{bin}/systemctl  Cx -> systemctl, # updating on openSUSE via dkms.service
 
   @{lib}/linux-kbuild-*/scripts/sign-file  rix,
   @{lib}/module-init-tools/weak-modules2   rix,
@@ -85,6 +87,7 @@ profile dkms @{exec_path} flags=(attach_disconnected) {
   /etc/dkms/{,**} r,
   /etc/lsb-release r,
   /etc/sysconfig/bootloader r,
+  /etc/xattr.conf r,
 
   /var/{,lib/} r,
   /var/lib/dkms/ r,
@@ -92,6 +95,8 @@ profile dkms @{exec_path} flags=(attach_disconnected) {
   /var/lib/dkms/mok.key rw,
   /var/lib/dkms/mok.pub rw,
   /var/lib/shim-signed/mok/* r,
+  /var/lib/sbctl/keys/db/db.key r,
+  /var/lib/sbctl/keys/db/db.pem r,
 
   /var/tmp/weak-modules2.@{rand6}/ rw,
 
@@ -127,7 +132,6 @@ profile dkms @{exec_path} flags=(attach_disconnected) {
     include <abstractions/python>
 
     capability dac_read_search,
-    capability sys_admin, # optional: no audit
 
     @{sh_path}        rix,
     @{archive_path}   rix,
@@ -150,6 +154,7 @@ profile dkms @{exec_path} flags=(attach_disconnected) {
     @{lib}/modules/*/build/tools/**   rix,
 
     #aa:only opensuse
+    /usr/src/linux-*/scripts/pahole-version.sh rix,
     /usr/src/linux-*/*/*/scripts/** rix,
     /usr/src/linux-*/*/*/tools/**   rix,
 
@@ -197,14 +202,16 @@ profile dkms @{exec_path} flags=(attach_disconnected) {
     audit @{tmp}/tmp.@{rand10} rw,
     audit /var/tmp/@{word8} rw,
 
+    @{sys}/fs/cgroup/user.slice/user-@{uid}.slice/user@@{uid}.service/app.slice/{,**/}memory.max r,
+
     @{PROC}/@{pids}/cgroup r,
     @{PROC}/@{pids}/fd/ r,
     @{PROC}/@{pids}/maps r,
     @{PROC}/@{pids}/statm r,
 
     # Silencers
-    deny network inet dgram,
-    deny network inet6 dgram,
+    deny capability sys_admin,
+    deny network udp,
     deny @{HOME}/{,**} r,
 
     include if exists <local/dkms_build>
@@ -213,6 +220,9 @@ profile dkms @{exec_path} flags=(attach_disconnected) {
   profile kmod {
     include <abstractions/base>
     include <abstractions/app/kmod>
+
+    capability net_admin,
+    capability sys_module,
 
     @{lib}/modules/*/modules.* rw,
     /var/lib/dkms/**/module/*.ko* r,
