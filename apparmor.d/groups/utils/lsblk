@@ -24,6 +24,9 @@ profile lsblk @{exec_path} flags=(attach_disconnected) {
         @{PROC}/swaps r,
   owner @{PROC}/@{pid}/mountinfo r,
 
+  @{sys}/devices/**/type r,
+
+
   @{run}/mount/utab r,
 
   # File Inherit
