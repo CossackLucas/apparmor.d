@@ -59,6 +59,7 @@ profile motd @{exec_path} {
   @{run}/reboot-required r,
 
   @{sys}/fs/cgroup/system.slice/cpu.max r,
+  @{sys}/fs/cgroup/system.slice/cosmic-greeter.service/cpu.max r,
   @{sys}/fs/cgroup/system.slice/system-getty.slice/cpu.max r,
 
   @{PROC}/1/environ r,
