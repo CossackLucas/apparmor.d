@@ -9,16 +9,14 @@ include <tunables/global>
 @{exec_path} = @{bin}/thunar
 profile thunar @{exec_path} flags=(attach_disconnected) {
   include <abstractions/base>
-  include <abstractions/bus-session>
   include <abstractions/deny-sensitive-home>
+  include <abstractions/devices-usb-read>
+  include <abstractions/disks-read>
   include <abstractions/fontconfig-cache-read>
   include <abstractions/nameservice-strict>
+  include <abstractions/network/netlink>
   include <abstractions/trash-strict>
   include <abstractions/xfce>
-  include <abstractions/disks-read>
-  include <abstractions/devices-usb-read>
-
-  network netlink raw,
 
   #aa:dbus own bus=session name=org.xfce.Thunar
   #aa:dbus own bus=session name=org.xfce.FileManager
