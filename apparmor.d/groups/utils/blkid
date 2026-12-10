@@ -50,6 +50,11 @@ profile blkid @{exec_path} flags=(attach_disconnected) {
   /dev/blkid.tab.old rwl -> /dev/blkid.tab,
 
   # file_inherit
+  @{efi}/ r,
+
+  /var/tmp/dracut.@{rand6}/systemd-cat w,
+  /var/tmp/dracut.@{rand6}@{w}/systemd-cat w,
+
   deny @{run}/cloud-init/ds-identify.log w,
 
   include if exists <local/blkid>

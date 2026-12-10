@@ -41,6 +41,8 @@ profile bootctl @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   /etc/machine-info r,
   /var/lib/dbus/machine-id r,
 
+  /tmp/sdbootutil.@{rand6}/bootctl.err w, # file_inherit
+
   @{run}/host/container-manager r,
   @{run}/systemd/sysupdate/notify/io.systemd.BootControl rw,
 

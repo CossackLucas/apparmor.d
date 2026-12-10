@@ -16,6 +16,8 @@ profile systemd-cryptenroll @{exec_path} flags=(attach_disconnected) {
 
   @{exec_path} mr,
 
+  @{efi}/ r, # file_inherit
+
   @{run}/{,cryptsetup/} r,
   @{run}/cryptsetup/L_* rwk,
 
