@@ -20,6 +20,8 @@ profile systemd-cat @{exec_path} flags=(attach_disconnected) {
   @{bin}/echo  ix,
   @{bin}/pwd   ix,
 
+  @{efi}/ r, # file_inherit
+
   /var/tmp/dracut.@{rand6}/systemd-cat r,
   /var/tmp/dracut.@{rand6}@{w}/systemd-cat r,
 

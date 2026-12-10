@@ -20,6 +20,8 @@ profile cryptsetup @{exec_path} {
 
   @{exec_path} mr,
 
+  @{efi}/ r, # file_inherit
+
   @{run}/ r,
   @{run}/cryptsetup/ r,
   @{run}/cryptsetup/* rwk,
