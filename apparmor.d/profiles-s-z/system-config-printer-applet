@@ -13,14 +13,20 @@ profile system-config-printer-applet @{exec_path} {
   include <abstractions/bus-session>
   include <abstractions/bus-system>
   include <abstractions/nameservice-strict>
+  include <abstractions/network/out/ipp>
   include <abstractions/python>
 
-  network inet stream,
-  network inet6 stream,
+  # ToDo: check with different user name
+  unix bind type=stream addr=@printer-applet-lock-user-user,
+
+  dbus bind bus=system name=com.redhat.NewPrinterNotification,
+  dbus bind bus=system name=com.redhat.PrinterDriversInstaller,
 
   @{exec_path} mrix,
 
   @{sh_path}  rix,
+
+  /etc/cups/client.conf r,
 
   /usr/share/system-config-printer/{,**} r,
 
@@ -29,6 +35,9 @@ profile system-config-printer-applet @{exec_path} {
   owner @{PROC}/@{pid}/mounts r,
 
   /dev/tty rw,
+
+  # Silencers
+  deny /usr/share/system-config-printer/__pycache__/ w,
 
   include if exists <local/system-config-printer-applet>
 }

@@ -10,14 +10,13 @@ include <tunables/global>
 profile auditctl @{exec_path} flags=(attach_disconnected) {
   include <abstractions/base>
   include <abstractions/consoles>
+  include <abstractions/network/netlink>
 
   capability audit_control,
 
-  network netlink raw,
-
   @{exec_path} mr,
 
-  /etc/audit/audit.rules r,
+  /etc/audit/audit{,-stop}.rules r,
   /etc/audit/auditd.conf r,
 
   @{log}/audit/{,**} r,

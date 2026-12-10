@@ -47,6 +47,7 @@
   @{sys}/devices/@{pci}/usb@{u8}/@{u8}-@{u8}/**/ r,
   @{sys}/devices/@{pci}/usb@{u8}/@{u8}-@{u8}/**/uevent r,
   @{sys}/devices/@{pci}/usb@{u8}/@{u8}-@{u8}/**/host@{int}/**/model r,
+  @{sys}/devices/@{pci}/usb@{u8}/@{u8}-@{u8}/**/host@{int}/**/proc_name r,
   @{sys}/devices/@{pci}/usb@{u8}/@{u8}-@{u8}/**/host@{int}/**/type r,
   @{sys}/devices/@{pci}/usb@{u8}/@{u8}-@{u8}/**/host@{int}/**/vendor r,
 

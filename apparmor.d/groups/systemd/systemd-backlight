@@ -27,7 +27,7 @@ profile systemd-backlight @{exec_path} flags=(attach_disconnected) {
   @{sys}/bus/pci/devices/ r,
 
   @{sys}/devices/@{pci}/ r,
-  @{sys}/devices/@{pci}/class r,
+  @{sys}/devices/@{pci}/{class,uevent} r,
 
   include if exists <local/systemd-backlight>
 }
