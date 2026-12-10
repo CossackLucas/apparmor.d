@@ -10,7 +10,6 @@ include <tunables/global>
 @{exec_path} = @{lib}/{,@{multiarch}/}xfce4/xfconf/xfconfd
 profile xfconfd @{exec_path} {
   include <abstractions/base>
-  include <abstractions/bus-session>
   include <abstractions/xfce>
 
   #aa:dbus own bus=session name=org.xfce.Xfconf
@@ -21,7 +20,7 @@ profile xfconfd @{exec_path} {
 
   owner @{HOME}/ r,
 
-  owner @{user_config_dirs}/xfce4/ r,
+  owner @{user_config_dirs}/xfce4/ rw,
   owner @{user_config_dirs}/xfce4/xfconf/{,**} rw,
 
   owner /dev/tty@{u8} rw,
