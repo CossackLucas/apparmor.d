@@ -53,6 +53,8 @@ profile dracut-install @{exec_path} {
 
   / r,
 
+  @{efi}/ r, # file_inherit
+
   /var/tmp/dracut.@{rand6}@{c}/{,**} rwl,
 
   /var/tmp/mkinitramfs_@{rand6}/usr/lib/modules/*/ r,
