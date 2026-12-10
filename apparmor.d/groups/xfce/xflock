@@ -1,0 +1,36 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{bin}/xflock4
+profile xflock @{exec_path} {
+  include <abstractions/base>
+  include <abstractions/xfce-base>
+
+  @{exec_path} mr,
+
+  @{sh_path}       r,
+  @{bin}/dbus-send Cx -> bus,
+
+  owner @{HOME}/.xsession-errors w, # file_inherit
+
+  /dev/tty rw,
+
+  profile bus {
+    include <abstractions/base>
+
+    @{bin}/dbus-send r,
+
+    owner @{HOME}/.xsession-errors w, # file_inherit
+
+    include if exists <local/xflock_bus>
+  }
+
+  include if exists <local/xflock>
+}
+
+# vim:syntax=apparmor
