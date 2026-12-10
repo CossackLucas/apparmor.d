@@ -1,0 +1,43 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{bin}/snapper
+profile snapper @{exec_path} flags=(attach_disconnected) {
+  include <abstractions/base>
+  include <abstractions/bus-system>
+  include <abstractions/nameservice-strict>
+
+  capability sys_admin,
+
+  @{exec_path} mr,
+
+  priority=-10 audit @{coreutils_path}/** rix,
+  priority=-20 audit @{bin}/** PUx,
+  priority=-20 audit @{sbin}/** PUx,
+  priority=-20 audit @{lib}/** PUx,
+
+  /etc/snapper/configs/root r,
+
+  / r,
+  /usr/share/snapper/filters/{,*} r,
+
+  @{efi}/ r,
+
+  /.snapshots/ r,
+  /.snapshots/@{int}/ r,
+  /.snapshots/@{int}/info.xml r,
+  /.snapshots/@{int}/snapshot/ r,
+
+  /tmp/sdbootutil.@{rand6}/snapper.json w,
+
+  /dev/pts/@{int} rw, # file_inherit
+
+  include if exists <local/snapper>
+}
+
+# vim:syntax=apparmor

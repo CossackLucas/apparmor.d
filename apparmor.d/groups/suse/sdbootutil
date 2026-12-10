@@ -1,0 +1,117 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{bin}/sdbootutil
+profile sdbootutil @{exec_path} {
+  include <abstractions/base>
+  include <abstractions/consoles>
+  include <abstractions/nameservice-strict>
+
+  capability dac_read_search,
+
+  @{exec_path} mr,
+
+  priority=-20 audit @{bin}/** PUx,
+  priority=-20 audit @{lib}/** PUx,
+  priority=-10 audit @{coreutils_path} rix,
+
+  @{sh_path}                 r,
+  @{bin}/bootctl             rPx,
+  @{bin}/cat                 rix,
+  @{bin}/cmp                 rix,
+  @{bin}/cut                 rix,
+  @{bin}/date                rix,
+  @{bin}/dd                  rix,
+  @{bin}/dracut               Px,
+  @{bin}/find                rix,
+  @{bin}/findmnt             rPx,
+  @{bin}/flock               rix,
+  @{bin}/getopt              rix,
+  @{bin}/{,e,f}grep          rix,
+  @{bin}/head                rix,
+  @{bin}/iconv               rix,
+  @{bin}/install             rix,
+  @{bin}/jq                  rix,
+  @{bin}/keyctl               Px,
+  @{bin}/lsblk               rPx,
+  @{bin}/mkdir               rix,
+  @{bin}/mktemp              rix,
+  @{bin}/mountpoint          rix,
+  @{bin}/mv                  rix,
+  @{bin}/readlink            rix,
+  @{bin}/rm                  rix,
+  @{bin}/sed                 rix,
+  @{bin}/sha1sum             rix,
+  @{bin}/snapper              Px,
+  @{bin}/sort                rix,
+  @{bin}/stat                rix,
+  @{bin}/systemctl            Cx -> systemctl,
+  @{bin}/systemd-analyze      Px,
+  @{bin}/systemd-cryptenroll  Px,
+  @{bin}/systemd-detect-virt rPx,
+  @{bin}/tr                  rix,
+  @{bin}/uname               rix,
+  @{sbin}/blkid               Px,
+  @{sbin}/btrfs              rPx,
+  @{sbin}/cryptsetup          Px,
+  @{sbin}/efibootmgr         rix,
+
+  /etc/crypttab r,
+  /etc/default/sdbootutil r,
+  /etc/kernel/entry-token r,
+  /etc/sysconfig/bootloader r,
+
+  / r,
+  @{HOMEDIRS}/ r,
+  @{HOME}/ r,
+
+  /.snapshots/  r,
+  /.snapshots/@{int}/snapshot/etc/kernel/cmdline r,
+  /.snapshots/@{int}/snapshot/etc/machine-id r,
+  /.snapshots/@{int}/snapshot/@{lib}/os-release r,
+  /.snapshots/@{int}/snapshot/@{lib}/sdbootutil/entries.d/{,**} r,
+  /.snapshots/@{int}/snapshot/@{lib}/systemd/@{efi}/systemd-bootx64.efi r,
+  /.snapshots/@{int}/snapshot/usr/share/efi/@{arch}/*.efi r,
+  /.snapshots/@{int}/snapshot/@{lib}/modules/ r,
+  /.snapshots/@{int}/snapshot/@{lib}/modules/*/vmlinuz r,
+
+  /tmp/sdbootutil.@{rand6}/ rw,
+  /tmp/sdbootutil.@{rand6}/* rw,
+
+  @{efi}/ rwk,
+  @{efi}/loader/entries/ r,
+  @{efi}/loader/entries/*.conf rw,
+  @{efi}/loader/entries/*.conf.bak w,
+  @{efi}/EFI/{,systemd/} r,
+  @{efi}/EFI/systemd/* rw,
+  @{efi}/EFI/BOOT/*.{EFI,efi} w,
+
+  @{sys}/firmware@{efi}/efivars/ r,
+  @{sys}/firmware@{efi}/efivars/Boot@{h}@{h}@{h}@{h}-@{uuid} r,
+  @{sys}/firmware@{efi}/efivars/BootCurrent-@{uuid} r,
+  @{sys}/firmware@{efi}/efivars/BootOrder-@{uuid} rw,
+  @{sys}/firmware@{efi}/efivars/LoaderEntryPreferred-@{uuid} r,
+  @{sys}/firmware@{efi}/efivars/LoaderEntrySelected-@{uuid} r,
+  @{sys}/firmware@{efi}/efivars/SecureBoot-@{uuid} r,
+  @{sys}/firmware@{efi}/efivars/Timeout-@{uuid} r,
+
+  @{PROC}/@{pid}/cgroup r,
+
+  profile systemctl {
+    include <abstractions/base>
+    include <abstractions/app/systemctl>
+
+    capability net_admin,
+
+    include if exists <local/sdbootutil_systemctl>
+  }
+
+  include if exists <local/sdbootutil>
+}
+
+# vim:syntax=apparmor
