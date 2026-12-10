@@ -126,8 +126,8 @@ profile dracut @{exec_path} flags=(attach_disconnected) {
   @{PROC}/swaps r,
 
   # Silencer
-  deny network inet dgram,
-  deny network inet6 dgram,
+  deny capability net_admin, # optional: no audit
+  deny network udp,
   deny @{HOME}/{,**} r,
 
   profile systemctl {
@@ -135,6 +135,8 @@ profile dracut @{exec_path} flags=(attach_disconnected) {
     include <abstractions/app/systemctl>
 
     capability net_admin,
+
+    @{efi}/ r, # file_inherit
 
     /var/tmp/dracut.@{rand6}/{,**} rw,
     /var/tmp/dracut.@{rand6}@{w}/{,**} rw,
@@ -165,6 +167,12 @@ profile dracut @{exec_path} flags=(attach_disconnected) {
     @{sys}/module/compression r,
     @{sys}/module/**/initstate r,
 
+    # file_inherit
+    @{efi}/ r,
+
+    /var/tmp/dracut.@{rand6}/systemd-cat w,
+    /var/tmp/dracut.@{rand6}@{w}/systemd-cat w,
+
     include if exists <local/dracut_kmod>
   }
 
@@ -180,6 +188,12 @@ profile dracut @{exec_path} flags=(attach_disconnected) {
     @{bin}/* mr,
     @{sbin}/* mr,
     @{lib}/**  mr,
+
+    # file_inherit
+    @{efi}/ r,
+
+    /var/tmp/dracut.@{rand6}/systemd-cat w,
+    /var/tmp/dracut.@{rand6}@{w}/systemd-cat w,
 
     include if exists <local/dracut_ldd>
   }
