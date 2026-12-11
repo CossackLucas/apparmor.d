@@ -5,6 +5,23 @@
 # Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
 # SPDX-License-Identifier: GPL-2.0-only
 
+# Profile for DKMS. Updates should be careful to separate build process from
+# the rest of the functions.
+#
+# The `build` child profile is separated to limit access as much as possible.
+# As it breaks X^W policy by the architecture of DKMS module's build process,
+# write rules should be confined to temp files and `/var/lib/dkms/` directories.
+# Everything executed inside of it **must** be inherited.
+#
+# As the profile could potentially be constrained by the number of named profile
+# transitions (12 as of December, 2026), simple manipulations on the data of
+# the modules and signing of them should be inherited and everything else,
+# apart from kmod and systemctl, should use unnamed transitions.
+#
+# Currently integration tests include the following modules:
+# ZFS
+#
+
 abi <abi/5.0>,
 
 include <tunables/global>
