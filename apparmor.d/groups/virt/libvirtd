@@ -64,6 +64,8 @@ profile libvirtd @{exec_path} flags=(attach_disconnected) {
   network packet dgram,
   network packet raw,
 
+  network connect netlink raw,
+
   mount options=(rw, make-rslave) /,
   mount options=(rw, nosuid) -> @{run}/libvirt/qemu/*.dev/,
 

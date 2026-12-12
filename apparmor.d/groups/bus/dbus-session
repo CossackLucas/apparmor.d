@@ -101,6 +101,9 @@ profile dbus-session flags=(attach_disconnected) {
 
   /dev/ptmx rw,
 
+  # Silencers
+  deny /etc/selinux/config r,
+
   include if exists <local/dbus-session>
 }
 
