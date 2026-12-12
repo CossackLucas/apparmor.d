@@ -566,6 +566,7 @@ phpstat-bpfcc
 pidpersec-bpfcc
 pidpersec.bt
 pivot_root
+pktsetup
 plipconfig
 pluginviewer
 plymouth-set-default-theme
