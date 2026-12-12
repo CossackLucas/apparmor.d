@@ -40,6 +40,7 @@ profile nvtop @{exec_path} flags=(attach_disconnected) {
   @{run}/udev/data/c@{dynamic}:@{int} r,  # For dynamic assignment range 234 to 254, 384 to 511
 
   @{sys}/bus/ r,
+  @{sys}/class/accel/ r,
   @{sys}/devices/@{pci}/ r,
   @{sys}/devices/@{pci}/aer/ r,
   @{sys}/devices/@{pci}/current_link_{speed,width} r,
