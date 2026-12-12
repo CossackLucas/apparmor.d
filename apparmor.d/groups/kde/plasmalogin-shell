@@ -12,10 +12,13 @@ profile plasmalogin-shell {
   include <abstractions/nameservice-strict>
   include <abstractions/shells>
 
+  signal receive set=term peer=plasmalogin-helper,
+
   @{shells_path} mrix,
 
   @{bin}/cat           rix,
   @{bin}/find          rix,
+  @{bin}/{,e}grep      rix,
   @{bin}/tr            rix,
   @{bin}/tty           rix,
   @{bin}/xargs         rix,
@@ -27,12 +30,19 @@ profile plasmalogin-shell {
   @{bin}/startplasma-wayland  Px,
   @{bin}/startplasma-x11      Px,
 
+  @{bin}/plasma-bigscreen-wayland    rix,
+  @{bin}/plasma-bigscreen-common-env r,
+  @{bin}/plasma-bigscreen-envmanager  Px,
+
   @{lib}/plasma-dbus-run-session-if-needed  rix,
   @{lib}/@{multiarch}/libexec/plasma-dbus-run-session-if-needed  rix,
 
   /usr/share/plasmalogin/scripts/{,**} r,
 
   /etc/debuginfod/{,*} r,
+
+        @{HOMEDIRS}/ r,
+  owner @{HOME}/ r,
 
   owner @{user_cache_dirs}/ w,
   owner @{user_config_dirs}/ w,

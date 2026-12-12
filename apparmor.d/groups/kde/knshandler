@@ -10,19 +10,16 @@ include <tunables/global>
 @{exec_path} += @{lib}/@{multiarch}/libexec/kf6/kpackagehandlers/knshandler
 profile knshandler @{exec_path} {
   include <abstractions/base>
-  include <abstractions/desktop-base>
-  include <abstractions/kde-base>
-  include <abstractions/mime>
+  include <abstractions/kde-strict>
   include <abstractions/nameservice-strict>
   include <abstractions/network-manager-observe>
-  include <abstractions/qt>
+  include <abstractions/network/netlink>
   include <abstractions/ssl_certs>
 
   network inet dgram,
   network inet6 dgram,
   network inet stream,
   network inet6 stream,
-  network netlink raw,
 
   signal receive set=kill peer=plasma-discover,
   signal receive set=kill peer=systemsettings,
@@ -47,7 +44,6 @@ profile knshandler @{exec_path} {
   owner @{user_cache_dirs}/kpackage-knshandler/ rw,
   owner @{user_cache_dirs}/kpackage-knshandler/** rwlk -> @{user_cache_dirs}/kpackage-knshandler/**,
 
-  owner @{user_config_dirs}/ r,
   owner @{user_config_dirs}/kioslaverc r,
   owner @{user_config_dirs}/libaccounts-glib/ r,
   owner @{user_config_dirs}/libaccounts-glib/accounts.db* rw,
@@ -73,6 +69,7 @@ profile knshandler @{exec_path} {
   owner @{tmp}/kpackage-knshandler-@{rand6}/{,**} rw,
   owner @{tmp}/*.@{archive_ext} w, # special case for sddm themes
   owner @{tmp}/@{rand6}-*.@{archive_ext} rwl -> @{tmp}/#@{int},
+  owner @{tmp}/@{rand6}-*.colors rwl -> @{tmp}/#@{int},
   owner @{tmp}/@{rand6}-*.plasmoid rwl -> @{tmp}/#@{int},
 
   owner @{PROC}/@{pid}/mountinfo r,

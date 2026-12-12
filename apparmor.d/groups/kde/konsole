@@ -83,7 +83,6 @@ profile konsole @{exec_path} flags=(attach_disconnected,mediate_deleted) {
         @{PROC}/@{pids}/cmdline r,
         @{PROC}/@{pids}/stat r,
         @{PROC}/@{pids}/status r,
-  owner @{PROC}/@{pid}/cgroup r,
   owner @{PROC}/@{pid}/environ r,
   owner @{PROC}/@{pid}/mountinfo r,
 
