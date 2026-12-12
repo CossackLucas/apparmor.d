@@ -28,6 +28,8 @@ profile pkexec @{exec_path} {
 
   /etc/default/locale r,
 
+  @{HOME}/.xsession-errors w, # file_inherit
+
   owner @{PROC}/@{pid}/fd/ r,
 
   include if exists <local/pkexec>
