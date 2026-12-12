@@ -39,8 +39,7 @@ profile locale-gen @{exec_path} {
   /var/lib/locales/supported.d/{,**} r,
 
   # Inherit Silencer
-  deny network inet6 stream,
-  deny network inet stream,
+  deny network tcp,
 
   include if exists <local/locale-gen>
 }
