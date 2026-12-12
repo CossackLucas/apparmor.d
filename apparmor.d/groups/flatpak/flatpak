@@ -206,6 +206,9 @@ profile flatpak @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   owner @{att}@{HOME}/.var/app/@{appid}/.local/share/*/logs/* rw,
   owner @{att}@{HOME}/.var/app/@{appid}/.local/state/**.log w,
 
+  owner @{HOME}/.Xauthority r,
+  owner @{HOME}/.xsession-errors w, # file_inherit
+
   # Can create dotfile directories for any app
   owner @{user_cache_dirs}/*/ w,
   owner @{user_config_dirs}/*/ w,
@@ -366,6 +369,7 @@ profile flatpak @{exec_path} flags=(attach_disconnected,mediate_deleted) {
 
   profile revokefs-fuse {
     include <abstractions/base>
+    include <abstractions/consoles>
 
     mount fstype=fuse.revokefs-fuse options=(rw nodev nosuid) revokefs-fuse -> /var/tmp/flatpak-cache-@{rand6}/*/,
 
