@@ -57,6 +57,7 @@ profile logrotate @{exec_path} flags=(attach_disconnected) {
   @{etc_ro}/logrotate.d/ r,
   @{etc_ro}/rc*.d/ r,
   @{etc_ro}/logrotate.d/* rk,
+  @{etc_ro}/popt.d/{,**} r,
 
   / r,
   /var/log{,.hdd}/   r,
