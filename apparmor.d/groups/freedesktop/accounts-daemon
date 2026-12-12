@@ -54,6 +54,7 @@ profile accounts-daemon @{exec_path} flags=(attach_disconnected) {
   /etc/shadow r,
   /etc/shells r,
   /etc/sysconfig/displaymanager r,
+  /etc/userdb/ r,
 
   @{log}/wtmp r,
 
