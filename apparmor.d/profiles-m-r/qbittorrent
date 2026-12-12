@@ -13,6 +13,7 @@ profile qbittorrent @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   include <abstractions/audio-client>
   include <abstractions/consoles>
   include <abstractions/dconf-write>
+  include <abstractions/deny-home-dotfiles>
   include <abstractions/desktop>
   include <abstractions/fontconfig-cache-read>
   include <abstractions/graphics>
@@ -29,6 +30,16 @@ profile qbittorrent @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   include <abstractions/qt-settings-write>
   include <abstractions/ssl_certs>
   include <abstractions/user-download-strict>
+
+  if "kde" in @{DE} {
+    include <abstractions/kde-file-dialog>
+  }
+
+  if "gnome" in @{DE} {
+    include <abstractions/gnome-file-dialog>
+  }
+
+  signal send set=term peer=kioworker,
 
   network netlink dgram,
 
