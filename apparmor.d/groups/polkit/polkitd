@@ -34,6 +34,8 @@ profile polkitd @{exec_path} flags=(attach_disconnected) {
   @{bin}/pkla-check-authorization  rPx,
   @{bin}/pkla-admin-identities     rPx,
 
+  @{etc_rw}/userdb/{,**} r,
+
   /usr/share/gvfs/remote-volume-monitors/{,**} r,
   /usr/share/polkit-1/polkitd.conf r,
 

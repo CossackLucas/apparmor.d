@@ -40,6 +40,8 @@
   @{etc_ro}/sudoers r,
   @{etc_ro}/sudoers.d/{,*} r,
 
+  @{etc_rw}/userdb/{,**} r,
+
   / r,
   /etc/machine-id r,
   /var/lib/dbus/machine-id r,

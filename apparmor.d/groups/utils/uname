@@ -16,8 +16,9 @@ profile uname @{exec_path} flags=(attach_disconnected) {
 
   # File Inherit
   deny network,
-  deny owner @{user_share_dirs}/gvfs-metadata/* r,
-  deny owner @{user_share_dirs}/zed/**/data.mdb rw,
+  deny @{steam_share_dirs}/** r,
+  deny @{user_share_dirs}/gvfs-metadata/* r,
+  deny @{user_share_dirs}/zed/**/data.mdb rw,
 
   include if exists <local/uname>
 }

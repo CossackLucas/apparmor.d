@@ -69,6 +69,7 @@ profile mkinitcpio @{exec_path} flags=(attach_disconnected) {
   /etc/plymouth/plymouthd.conf r,
   /etc/vconsole.conf r,
   /etc/udev/hwdb.bin r,
+  @{etc_rw}/userdb/{,**} r,
 
   /usr/share/kbd/{,**} r,
   /usr/share/xkeyboard-config-2/{,**} r,

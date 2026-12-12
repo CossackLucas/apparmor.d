@@ -19,6 +19,8 @@ profile fc-cache @{exec_path} {
 
   @{exec_path} mr,
 
+  /usr/share/poppler/{,**} r,
+
   /var/cache/fontconfig/{,**} rw,
   /var/cache/fontconfig/*.cache-@{int} rwk,
   /var/cache/fontconfig/*.cache-@{int}.LCK rwl,
