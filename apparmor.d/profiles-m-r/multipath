@@ -10,8 +10,11 @@ include <tunables/global>
 profile multipath @{exec_path} flags=(attach_disconnected) {
   include <abstractions/base>
   include <abstractions/disks-write>
+  include <abstractions/sys/sata>
+  include <abstractions/sys/sd>
 
   capability sys_admin,
+  capability sys_rawio,
   capability sys_resource,
 
   unix (send, receive, connect) type=stream peer=(addr="@/org/kernel/linux/storage/multipathd"),
