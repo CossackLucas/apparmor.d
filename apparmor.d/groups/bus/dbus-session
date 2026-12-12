@@ -76,6 +76,8 @@ profile dbus-session flags=(attach_disconnected) {
   owner @{att}@{HOME}/.var/app/*/**/logs/* rw,
   owner @{att}@{HOME}/.var/app/*/.local/state/**.log w,
 
+  owner @{HOME}/.xsession-errors w,
+
   owner @{user_share_dirs}/dbus-1/services/{,**} r,
 
   owner @{tmp}/gtkprint@{rand6} r,
