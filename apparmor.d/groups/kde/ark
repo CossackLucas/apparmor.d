@@ -1,0 +1,84 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{bin}/ark
+profile ark @{exec_path} flags=(attach_disconnected,mediate_deleted) {
+  include <abstractions/base>
+  include <abstractions/audio-client>
+  include <abstractions/bus/system/org.freedesktop.UDisks2>
+  include <abstractions/common/kde>
+  include <abstractions/consoles>
+  include <abstractions/devices-usb>
+  include <abstractions/disks-read>
+  include <abstractions/kde-globals-write>
+  include <abstractions/kde-sonnet>
+  include <abstractions/nameservice-strict>
+  # ToDo: should be limited?
+  include <abstractions/user-read-strict>
+  include <abstractions/user-write-strict>
+
+  network netlink raw,
+
+  signal send set=term peer=kioworker,
+
+  @{exec_path} mr,
+
+  @{sh_path}  r,
+  @{ldd_path} rix,
+
+  @{bin}/net      PUx,
+  @{bin}/testparm PUx,
+
+  @{bin}/7z      rix,
+  @{bin}/arj     rix,
+  @{bin}/lrzip   rix,
+  @{bin}/unrar   rix,
+  @{lib}/7zip/7z rix,
+
+  #aa:exec kioworker
+
+  /usr/share/gwenview/cursors/*.png r,
+  /usr/share/org.kde.syntax-highlighting/syntax-bundled/index.katesyntax r,
+  /usr/share/templates/{,*.desktop} r,
+  /usr/share/thumbnailers/{,*} r,
+
+  /etc/fstab r,
+  /etc/xdg/arkrc r,
+
+        / r,
+        @{HOMEDIRS}/ r,
+        @{MOUNTS}/ r,
+  owner @{MOUNTS}/** rw,
+  owner @{HOME}/ r,
+
+  owner @{user_config_dirs}/gwenviewrc r,
+  owner @{user_config_dirs}/katevirc r,
+  owner @{user_config_dirs}/kioslaverc r,
+  owner @{user_config_dirs}/kservicemenurc r,
+
+  owner @{user_share_dirs}/user-places.xbel r,
+
+  owner @{user_state_dirs}/kiostaterc r,
+
+        @{tmp}/ r,
+  owner @{tmp}/ark-@{rand6}/{,**} rw,
+
+        @{run}/mount/utab r,
+  owner @{run}/user/@{uid}/#@{int} rw,
+  owner @{run}/user/@{uid}/ark@{rand6}.@{int}.kioworker.socket rwl -> @{run}/user/@{uid}/#@{int},
+
+  owner @{PROC}/@{pid}/fd/ r,
+  owner @{PROC}/@{pid}/mountinfo r,
+
+  /dev/ptmx rw,
+  /dev/tty rw,
+
+  include if exists <local/ark>
+}
+
+# vim:syntax=apparmor

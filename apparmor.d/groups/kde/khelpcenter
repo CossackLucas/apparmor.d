@@ -1,0 +1,84 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{domain} = org.chromium.Chromium
+
+@{exec_path} = @{bin}/khelpcenter
+profile khelpcenter @{exec_path} flags=(attach_disconnected,mediate_deleted) {
+  include <abstractions/base>
+  include <abstractions/common/kde>
+  include <abstractions/common/qt-webengine>
+  include <abstractions/deny-widevine-access>
+  include <abstractions/nameservice-strict>
+  include <abstractions/network/netlink>
+  include <abstractions/network/out/ipp>
+  include <abstractions/python>
+
+  network create inet6 dgram,
+
+  ptrace read peer=khelpcenter//&khelpcenter//webengine,
+
+  signal send set=term peer=kioworker,
+
+  unix type=seqpacket addr=@@{hex} peer=(label=khelpcenter//webengine),
+  unix type=seqpacket addr=none    peer=(label=khelpcenter//webengine), # file_inherit
+
+  @{exec_path} mrix,
+
+  @{python_path}           rix,
+  @{bin}/env               r,
+  @{bin}/meinproc6         rix,
+  @{bin}/whatis             Px,
+  @{lib}/khc_xapianindexer rix,
+  @{lib}/khc_mansearch.py  rix,
+  @{lib}/khc_xapiansearch  rix,
+  @{lib}/{,@{multiarch}/}qt{5,6}/{,libexec/}QtWebEngineProcess Px -> khelpcenter//&khelpcenter//webengine,
+
+  #aa:exec kioworker
+
+  #/usr/share/doc/HTML/en/kdoctools6-common/kde-default.css r,
+  /usr/share/doc/HTML/*/{,**} r,
+  /usr/share/info/dir r,
+  /usr/share/khelpcenter/** r,
+
+  owner @{user_config_dirs}/kioslaverc r,
+
+  owner @{run}/user/@{uid}/#@{int} rw,
+  owner @{run}/user/@{uid}/khelpcenter@{rand6}.@{int}.kioworker.socket rwl -> @{run}/user/@{uid}/#@{int},
+
+  owner @{PROC}/@{pid}/mountinfo r,
+  owner @{PROC}/@{pid}/oom_score_adj w,
+  owner @{PROC}/@{pid}/stat r,
+  owner @{PROC}/@{pid}/task/ r,
+  owner @{PROC}/@{pid}/task/@{tid}/comm w,
+  owner @{PROC}/@{pid}/task/@{tid}/status r,
+
+  /dev/tty r,
+
+  profile webengine {
+    include <abstractions/base>
+    include <abstractions/common/qt-webengine>
+    include <abstractions/deny-widevine-access>
+
+    signal receive set=term peer=khelpcenter,
+
+    unix type=seqpacket addr=none peer=(label=khelpcenter, addr=@@{hex}),
+    unix type=seqpacket addr=none peer=(label=khelpcenter), # file_inherit
+    unix type=stream addr=none peer=(label=khelpcenter), # file_inherit
+
+    @{sys}/devices/system/cpu/present r,
+    @{sys}/devices/system/cpu/cpufreq/policy@{int}/cpuinfo_max_freq r,
+
+    include if exists <local/khelpcenter_webengine>
+  }
+
+
+  include if exists <local/khelpcenter>
+}
+
+# vim:syntax=apparmor
