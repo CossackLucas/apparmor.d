@@ -63,6 +63,7 @@ profile systemd-logind @{exec_path} flags=(attach_disconnected,mediate_deleted) 
   /var/lib/systemd/linger/{,@{user}} rw,
 
   /dev/shm/ r,
+  /dev/shm/.org.chromium.Chromium.@{rand6} w,
   /dev/shm/sem.mp-@{word8} r,
   /dev/shm/pulse-shm-@{int} w,
   /dev/shm/qb-@{int}-@{int}-*/ rw,
@@ -110,6 +111,7 @@ profile systemd-logind @{exec_path} flags=(attach_disconnected,mediate_deleted) 
 
   @{run}/systemd/inhibit/ rw,
   @{run}/systemd/inhibit/* rwlk,
+  @{run}/systemd/login-counters rw,
   @{run}/systemd/seats/ rw,
   @{run}/systemd/seats/* rwlk,
   @{run}/systemd/sessions/ rw,
@@ -142,13 +144,13 @@ profile systemd-logind @{exec_path} flags=(attach_disconnected,mediate_deleted) 
   @{sys}/power/{state,resume_offset,resume,disk} r,
 
         @{PROC}/@{pids}/cgroup r,
+        @{PROC}/@{pids}/cmdline r,
         @{PROC}/@{pids}/comm r,
         @{PROC}/@{pids}/fd/ r,
         @{PROC}/@{pids}/mountinfo r,
         @{PROC}/@{pids}/sessionid r,
         @{PROC}/@{pids}/stat r,
         @{PROC}/@{pids}/status r,
-        @{PROC}/1/cmdline r,
         @{PROC}/pressure/* r,
         @{PROC}/swaps r,
         @{PROC}/sysvipc/{shm,sem,msg} r,

@@ -56,7 +56,7 @@ profile systemd-udevd @{exec_path} flags=(attach_disconnected) {
 
   @{bin}/ddcutil                            Px,
   @{bin}/input-remapper-control            PUx,
-  @{bin}/pktsetup                          PUx,
+  @{sbin}/pktsetup                          Px,
   @{bin}/kmod                               Cx -> kmod,
   @{sbin}/mdadm                             Px,
   @{bin}/nvidia-modprobe                    Px -> child-modprobe-nvidia,
@@ -125,6 +125,7 @@ profile systemd-udevd @{exec_path} flags=(attach_disconnected) {
 
         @{PROC}/@{pid}/mountinfo r,
         @{PROC}/@{pids}/cgroup r,
+        @{PROC}/@{pids}/cmdline r,
         @{PROC}/asound/cards r,
         @{PROC}/devices r,
         @{PROC}/driver/nvidia/gpus/ r,

@@ -55,7 +55,8 @@ profile systemd-run @{exec_path} flags=(attach_disconnected) {
   /usr/local/bin/**             PUx,
   /usr/share/**                 PUx,
 
-  @{run}/systemd/private rw,
+        @{run}/systemd/private rw,
+  owner @{run}/user/@{uid}/systemd/private rw,
 
   owner @{PROC}/@{pid}/stat r,
 
