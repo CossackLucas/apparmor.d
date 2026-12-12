@@ -27,6 +27,7 @@
   @{sys}/devices/virtual/block/dm-@{int}/queue/optimal_io_size r,
   @{sys}/devices/virtual/block/dm-@{int}/queue/physical_block_size r,
   @{sys}/devices/virtual/block/dm-@{int}/queue/rotational r,
+  @{sys}/devices/virtual/block/dm-@{int}/range r,
   @{sys}/devices/virtual/block/dm-@{int}/removable r,
   @{sys}/devices/virtual/block/dm-@{int}/ro r,
   @{sys}/devices/virtual/block/dm-@{int}/size r,
