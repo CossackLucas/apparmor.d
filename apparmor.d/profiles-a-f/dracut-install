@@ -12,6 +12,8 @@ profile dracut-install @{exec_path} {
   include <abstractions/consoles>
   include <abstractions/nameservice-strict>
 
+  capability dac_read_search,
+  capability fsetid,
   capability syslog,
 
   @{exec_path} mr,
@@ -24,6 +26,7 @@ profile dracut-install @{exec_path} {
 
   /etc/ r,
   /etc/depmod.d/{,**} r,
+  /etc/hostid r,
   /etc/hostname r,
   /etc/machine-id r,
   /etc/modules r,
@@ -34,6 +37,8 @@ profile dracut-install @{exec_path} {
   /etc/tmpfiles.d/{,**} r,
   /etc/udev/{,**} r,
   /etc/vconsole.conf r,
+  /etc/xattr.conf r,
+  /etc/zfs/zpool.cache r,
 
   /etc/modprobe.d/{,**} r,
   @{lib}/modprobe.d/{,**} r,
@@ -48,6 +53,8 @@ profile dracut-install @{exec_path} {
 
   / r,
 
+  @{efi}/ r, # file_inherit
+
   /var/tmp/dracut.@{rand6}@{c}/{,**} rwl,
 
   /var/tmp/mkinitramfs_@{rand6}/usr/lib/modules/*/ r,
@@ -61,6 +68,9 @@ profile dracut-install @{exec_path} {
 
   @{PROC}/cmdline r,
   @{PROC}/modules r,
+
+  # Inherit Silencer
+  deny @{HOME}/{,**} r,
 
   include if exists <local/dracut-install>
 }

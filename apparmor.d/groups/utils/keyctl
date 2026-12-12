@@ -1,0 +1,31 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{bin}/keyctl
+profile keyctl @{exec_path} {
+  include <abstractions/base>
+  include <abstractions/consoles>
+
+  capability sys_admin, # for chown and chgrp on keys/keyrings
+
+  @{exec_path} mr,
+
+  # ToDo: decide if force C/ix transition!
+  # The shell is not confined on purpose.
+  # Used to open shell with a new session keyring
+  @{shells_path} Ux,
+
+  @{PROC}/keys r,
+
+  # Inherit Silencer
+  deny @{HOME}/{,**} r,
+  
+  include if exists <local/keyctl>
+}
+
+# vim:syntax=apparmor

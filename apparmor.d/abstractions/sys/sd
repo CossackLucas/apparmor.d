@@ -13,6 +13,7 @@
   @{sys}/devices/**/block/@{sd}/@{sd}@{u8}/ r,
   @{sys}/devices/**/block/@{sd}/@{sd}@{u8}/dev r,
   @{sys}/devices/**/block/@{sd}/@{sd}@{u8}/holders/ r,
+  @{sys}/devices/**/block/@{sd}/@{sd}@{u8}/partition r,
   @{sys}/devices/**/block/@{sd}/@{sd}@{u8}/power/ r,
   @{sys}/devices/**/block/@{sd}/@{sd}@{u8}/ro r,
   @{sys}/devices/**/block/@{sd}/@{sd}@{u8}/size r,
@@ -33,6 +34,7 @@
   @{sys}/devices/**/block/@{sd}/queue/optimal_io_size r,
   @{sys}/devices/**/block/@{sd}/queue/physical_block_size r,
   @{sys}/devices/**/block/@{sd}/queue/rotational r,
+  @{sys}/devices/**/block/@{sd}/queue/zoned r,
   @{sys}/devices/**/block/@{sd}/removable r,
   @{sys}/devices/**/block/@{sd}/ro r,
   @{sys}/devices/**/block/@{sd}/size r,
@@ -45,9 +47,10 @@
   @{sys}/devices/@{pci}/usb@{u8}/@{u8}-@{u8}/ r,
   @{sys}/devices/@{pci}/usb@{u8}/@{u8}-@{u8}/**/ r,
   @{sys}/devices/@{pci}/usb@{u8}/@{u8}-@{u8}/**/uevent r,
-  @{sys}/devices/@{pci}/usb@{u8}/@{u8}-@{u8}/*/host@{int}/**/model r,
-  @{sys}/devices/@{pci}/usb@{u8}/@{u8}-@{u8}/*/host@{int}/**/type r,
-  @{sys}/devices/@{pci}/usb@{u8}/@{u8}-@{u8}/*/host@{int}/**/vendor r,
+  @{sys}/devices/@{pci}/usb@{u8}/@{u8}-@{u8}/**/host@{int}/**/model r,
+  @{sys}/devices/@{pci}/usb@{u8}/@{u8}-@{u8}/**/host@{int}/**/proc_name r,
+  @{sys}/devices/@{pci}/usb@{u8}/@{u8}-@{u8}/**/host@{int}/**/type r,
+  @{sys}/devices/@{pci}/usb@{u8}/@{u8}-@{u8}/**/host@{int}/**/vendor r,
 
   include if exists <abstractions/sys/sd.d>
 

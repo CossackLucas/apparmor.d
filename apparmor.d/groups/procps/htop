@@ -29,7 +29,9 @@ profile htop @{exec_path} flags=(attach_disconnected) {
   network netlink raw,
 
   signal send,
+  signal receive set=hup peer=@{terminal_names},
   signal receive set=hup peer=gnome-terminal-server,
+  signal receive set=hup peer=ptyxis-agent,
 
   @{exec_path} mr,
 

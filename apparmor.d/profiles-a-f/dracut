@@ -9,6 +9,7 @@ include <tunables/global>
 @{exec_path} = @{bin}/dracut
 profile dracut @{exec_path} flags=(attach_disconnected) {
   include <abstractions/base>
+  include <abstractions/cgroup-limits>
   include <abstractions/consoles>
   include <abstractions/disks-read>
   include <abstractions/nameservice-strict>
@@ -17,6 +18,7 @@ profile dracut @{exec_path} flags=(attach_disconnected) {
   capability dac_override,
   capability dac_read_search,
   capability mknod,
+  capability sys_admin,
   capability sys_chroot,
 
   network alg seqpacket, # kernel crypto API
@@ -39,7 +41,7 @@ profile dracut @{exec_path} flags=(attach_disconnected) {
   @{bin}/logger               rix,
   @{bin}/mountpoint           rix,
   @{bin}/pkgconf              rix,
-  @{bin}/setupcon             rix,
+  @{bin}/setupcon              Px,
   @{bin}/strip                rix,
   @{bin}/sync                 rix,
   @{bin}/systemctl             Cx -> systemctl,
@@ -53,10 +55,11 @@ profile dracut @{exec_path} flags=(attach_disconnected) {
   @{sbin}/btrfs                Px,
   @{sbin}/fsfreeze             Px,
   @{sbin}/ldconfig            rix,
-  @{lib}/plymouth/plymouth-populate-initrd PUx,
+  @{sbin}/zgenhostid          rix,
 
   @{lib}/dracut/dracut-util    rix,
   @{lib}/dracut/dracut-install Px,
+  @{lib}/plymouth/plymouth-populate-initrd Px,
 
   @{lib}/ r,
   @{lib}/dracut/{,**} r,
@@ -87,9 +90,13 @@ profile dracut @{exec_path} flags=(attach_disconnected) {
   /etc/systemd/{,**} r,
   /etc/udev/{,**} r,
   /etc/vconsole.conf r,
+  /etc/xattr.conf r,
 
   @{efi}/ r,
   @{efi}/initrd* rw,
+  @{efi}/initramfs-linux*.img* rw,
+
+  /usr/src/linux-headers-*/.config r,
 
   /var/lib/bluetooth/{,**/} r,
   /var/lib/dracut/{,**} rw,
@@ -97,13 +104,20 @@ profile dracut @{exec_path} flags=(attach_disconnected) {
   /var/tmp/dracut.@{rand6}/{,**} rwl,
   /var/tmp/dracut.@{rand6}@{w}/{,**} rwl,
 
+  /tmp/sdbootutil.@{rand6}/initrd-@{int}{,.tmp} rw,
+
   @{run}/modprobe.d/ r,
   @{run}/modprobe.d/*.conf r,
 
   @{sys}/class/drm/ r,
+  @{sys}/class/tpmrm/ r,
   @{sys}/bus/*/devices/ r,
   @{sys}/devices/**/modalias r,
+  @{sys}/fs/cgroup/system.slice/*.service/cpu.max r,
+  @{sys}/fs/cgroup/system.slice/cpu.max r,
   @{sys}/module/firmware_class/parameters/path r,
+  @{sys}/module/scsi_mod/parameters/scan r,
+  @{sys}/power/resume r,
 
   @{PROC}/@{pid}/cgroup r,
   @{PROC}/@{pid}/fd/ r,
@@ -111,11 +125,18 @@ profile dracut @{exec_path} flags=(attach_disconnected) {
   @{PROC}/cmdline r,
   @{PROC}/swaps r,
 
+  # Silencer
+  deny capability net_admin, # optional: no audit
+  deny network udp,
+  deny @{HOME}/{,**} r,
+
   profile systemctl {
     include <abstractions/base>
     include <abstractions/app/systemctl>
 
     capability net_admin,
+
+    @{efi}/ r, # file_inherit
 
     /var/tmp/dracut.@{rand6}/{,**} rw,
     /var/tmp/dracut.@{rand6}@{w}/{,**} rw,
@@ -129,18 +150,28 @@ profile dracut @{exec_path} flags=(attach_disconnected) {
 
     /var/tmp/dracut.@{rand6}/initramfs/@{lib}/modules/*/ r,
     /var/tmp/dracut.@{rand6}/initramfs/@{lib}/modules/*/kernel/{,**} rw,
+    /var/tmp/dracut.@{rand6}/initramfs/@{lib}/modules/*/modules.* rw,
+    /var/tmp/dracut.@{rand6}/initramfs/@{lib}/modules/*/updates/{,*.ko.zst} r,
     /var/tmp/dracut.@{rand6}/modules/*/ r,
     /var/tmp/dracut.@{rand6}/modules/*/kernel/{,**} rw,
     /var/tmp/dracut.@{rand6}/modules/*/modules.* rw,
 
     /var/tmp/dracut.@{rand6}@{w}/initramfs/@{lib}/modules/*/ r,
     /var/tmp/dracut.@{rand6}@{w}/initramfs/@{lib}/modules/*/kernel/{,**} rw,
+    /var/tmp/dracut.@{rand6}@{w}/initramfs/@{lib}/modules/*/modules.* rw,
+    /var/tmp/dracut.@{rand6}@{w}/initramfs/@{lib}/modules/*/updates/{,*.ko.zst} r,
     /var/tmp/dracut.@{rand6}@{w}/modules/*/ r,
     /var/tmp/dracut.@{rand6}@{w}/modules/*/kernel/{,**} rw,
     /var/tmp/dracut.@{rand6}@{w}/modules/*/modules.* rw,
 
     @{sys}/module/compression r,
     @{sys}/module/**/initstate r,
+
+    # file_inherit
+    @{efi}/ r,
+
+    /var/tmp/dracut.@{rand6}/systemd-cat w,
+    /var/tmp/dracut.@{rand6}@{w}/systemd-cat w,
 
     include if exists <local/dracut_kmod>
   }
@@ -150,11 +181,19 @@ profile dracut @{exec_path} flags=(attach_disconnected) {
     include <abstractions/consoles>
     include <abstractions/nameservice-strict>
 
+    capability dac_read_search,
+
     @{ldd_path}  mrix,
 
     @{bin}/* mr,
     @{sbin}/* mr,
     @{lib}/**  mr,
+
+    # file_inherit
+    @{efi}/ r,
+
+    /var/tmp/dracut.@{rand6}/systemd-cat w,
+    /var/tmp/dracut.@{rand6}@{w}/systemd-cat w,
 
     include if exists <local/dracut_ldd>
   }

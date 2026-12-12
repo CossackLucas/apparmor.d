@@ -36,6 +36,8 @@ profile xdg-dbus-proxy @{exec_path} flags=(attach_disconnected) {
   owner @{att}@{HOME}/.var/app/*/.local/share/*/logs/* rw,
   owner @{att}@{HOME}/.var/app/*/.local/share/*/**/usr/.ref rw,
 
+  owner @{att}@{HOME}/.xsession-errors w, # file_inherit
+
         @{att}@{run}/systemd/inhibit/@{int}.ref rw,
   owner @{att}@{run}/user/@{uid}/at-spi/bus rw,
   owner @{att}@{run}/user/@{uid}/bus rw,

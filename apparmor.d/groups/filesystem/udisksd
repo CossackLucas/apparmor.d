@@ -13,6 +13,7 @@ profile udisksd @{exec_path} flags=(attach_disconnected) {
   include <abstractions/bus-system>
   include <abstractions/disks-write>
   include <abstractions/nameservice-strict>
+  include <abstractions/network/netlink>
   include <abstractions/sys/firmware>
 
   capability chown,
@@ -27,8 +28,6 @@ profile udisksd @{exec_path} flags=(attach_disconnected) {
   capability sys_admin,
   capability sys_nice,
   capability sys_rawio,
-
-  network netlink raw,
 
   # Allow mounting of removable devices
   mount fstype={btrfs,ext*,vfat,exfat,f2fs,iso9660,udf,ntfs3,hfsplus} /dev/{s,v}d[a-z]*       -> @{MOUNTS}/*/,
@@ -84,7 +83,8 @@ profile udisksd @{exec_path} flags=(attach_disconnected) {
   @{sbin}/dmidecode           rPx,
   @{sbin}/dumpe2fs            rPx,
   @{sbin}/fsck.fat            rPx,
-  @{sbin}/lvm                 rPUx,
+  @{sbin}/lvm                 rPx,
+  @{sbin}/mdadm                Px,
   @{sbin}/mke2fs              rPx,
   @{sbin}/mkfs.*              rPx,
   @{sbin}/sfdisk              rPx,
@@ -134,7 +134,8 @@ profile udisksd @{exec_path} flags=(attach_disconnected) {
   @{sys}/bus/scsi/devices/ r,
   @{sys}/class/ r,
   @{sys}/class/nvme-subsystem/ r,
-  @{sys}/devices/@{pci}/{ata,usb,mmc,virtio}@{int}/{,**/}uevent w,
+  @{sys}/devices/@{pci}/{,**/}uevent r,
+  @{sys}/devices/@{pci}/{ata,usb,mmc,virtio}@{int}/{,**/}uevent rw,
   @{sys}/devices/@{pci}/{ata,usb,mmc}@{int}/{,**/}remove w,
   @{sys}/devices/@{pci}/nvme/nvme@{u8}/@{nvme}/nguid r,
   @{sys}/devices/@{pci}/nvme/nvme@{u8}/@{nvme}/uuid r,

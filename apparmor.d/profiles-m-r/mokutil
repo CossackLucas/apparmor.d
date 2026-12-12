@@ -1,0 +1,38 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{bin}/mokutil
+profile mokutil @{exec_path} {
+  include <abstractions/base>
+  include <abstractions/consoles>
+  include <abstractions/nameservice-strict>
+
+  capability linux_immutable,
+  capability sys_admin,
+
+  @{exec_path} mr,
+
+  /etc/uefi/certs/*.crt r,
+
+  /var/lib/shim-signed/mok/MOK.der r,
+
+  # ToDo: what with cert dirs?
+  @{efi}/*.cer r,
+
+  @{sys}/firmware/efi/efivars/* r,
+  @{sys}/firmware/efi/efivars/Mok*-@{uuid} w,
+  @{sys}/firmware/efi/efivars/SbatPolicy-@{uuid} w,
+
+  @{sys}/firmware/efi/mok-variables/* r,
+
+  @{PROC}/keys r,
+
+  include if exists <local/mokutil>
+}
+
+# vim:syntax=apparmor

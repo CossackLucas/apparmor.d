@@ -10,12 +10,16 @@ include <tunables/global>
 profile lsscsi @{exec_path} {
   include <abstractions/base>
   include <abstractions/disks-read>
+  include <abstractions/sys/sata>
 
   @{exec_path} mr,
 
   / r,
 
   @{sys}/bus/scsi/devices/ r,
+  @{sys}/devices/@{pci}/ata@{int}/host@{int}/scsi_host/host@{int}/proc_name r,
+  @{sys}/devices/@{pci}/ata@{int}/host@{int}/**/ r,
+  @{sys}/devices/@{pci}/ata@{int}/host@{int}/**/vpd_pg83 r,
 
   /dev/** r,
 

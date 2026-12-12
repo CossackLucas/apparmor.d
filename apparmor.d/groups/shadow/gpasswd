@@ -12,6 +12,7 @@ profile gpasswd @{exec_path} flags=(attach_disconnected) {
   include <abstractions/base>
   include <abstractions/consoles>
   include <abstractions/nameservice-strict>
+  include <abstractions/network/netlink>
 
   # To write records to the kernel auditing log.
   capability audit_write,
@@ -23,18 +24,17 @@ profile gpasswd @{exec_path} flags=(attach_disconnected) {
   # gpasswd is a SETUID binary
   capability setuid,
 
-  network netlink raw,
-
   @{exec_path} mr,
 
   owner @{PROC}/@{pid}/loginuid r,
 
   @{etc_ro}/login.defs r,
+  /etc/login.defs.d/{,**} r,
 
   /etc/{group,gshadow} rw,
   /etc/{group,gshadow}- w,
   /etc/{group,gshadow}.@{pid} w,
-  /etc/{group,gshadow}.cio@{rand6} w,
+  /etc/{group,gshadow}.cio@{rand6} rw,
   /etc/{group,gshadow}+ rw,
   /etc/group.lock wl -> /etc/group.@{pid},
   /etc/gshadow.lock wl -> /etc/gshadow.@{pid},

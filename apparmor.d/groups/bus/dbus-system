@@ -23,6 +23,7 @@ profile dbus-system flags=(attach_disconnected) {
   include <abstractions/consoles>
   include <abstractions/deny-sensitive-home>
   include <abstractions/nameservice-strict>
+  include <abstractions/network/netlink>
 
   capability audit_write,
   capability net_admin,
@@ -31,7 +32,6 @@ profile dbus-system flags=(attach_disconnected) {
   capability sys_ptrace,
   capability sys_resource,
 
-  network netlink raw,
   network bluetooth stream,
   network bluetooth seqpacket,
 
@@ -89,9 +89,14 @@ profile dbus-system flags=(attach_disconnected) {
         @{tmp}/*.@{archive_ext} r,
   @{att}@{tmp}/*.@{archive_ext} r,
 
+  # KDE - access to drkonqi core dumps
+        @{user_cache_dirs}/drkonqi/cores/@{int4}-@{int2}-@{int}T@{int2}:@{int2}:@{int2}.@{int}-@{rand6}/core w,
+  @{att}@{user_cache_dirs}/drkonqi/cores/@{int4}-@{int2}-@{int}T@{int2}:@{int2}:@{int2}.@{int}-@{rand6}/core w,
+
   @{att}@{run}/systemd/inhibit/@{int}.ref rw,
   @{att}@{run}/systemd/sessions/{,@{l}}@{int}.ref rw,
 
+  @{run}/systemd/inhibit/@{int}.ref w,
   @{run}/systemd/users/@{int} r,
 
   @{sys}/kernel/security/apparmor/.access rw,
@@ -115,6 +120,10 @@ profile dbus-system flags=(attach_disconnected) {
   @{att}/dev/input/event@{int} rw,
   @{att}/dev/pts/@{u16} rw,
   @{att}/dev/pts/ptmx rw,
+  @{att}/dev/@{sd} rw,
+
+  # Silencers
+  deny /etc/selinux/config r,
 
   include if exists <local/dbus-system>
 }

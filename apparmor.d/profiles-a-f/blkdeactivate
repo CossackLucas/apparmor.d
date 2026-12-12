@@ -20,11 +20,17 @@ profile blkdeactivate @{exec_path} flags=(complain) {
   @{bin}/touch           rix,
   @{bin}/lsblk           rPx,
   @{sbin}/lvm            rPx,
+  @{bin}/mountpoint      rix,
   @{sbin}/multipathd     rPx,
   @{bin}/sort            rix,
   @{bin}/umount          rPx,
 
+  # ToDo: probably mounting points?
+  @{HOMEDIRS}/ r,
+
   @{sys}/devices/virtual/block/*/holders/ r,
+  @{sys}/fs/cgroup/system.slice/cpu.max r,
+  @{sys}/fs/cgroup/system.slice/blk-availability.service/cpu.max r,
 
   @{PROC}/@{pid}/cgroup r,
 
