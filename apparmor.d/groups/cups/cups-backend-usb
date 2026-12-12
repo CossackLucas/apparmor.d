@@ -11,11 +11,10 @@ profile cups-backend-usb @{exec_path} {
   include <abstractions/base>
   include <abstractions/cups-backend>
   include <abstractions/devices-usb>
+  include <abstractions/network/netlink>
 
   capability net_admin,
   capability sys_admin,
-
-  network netlink raw,
 
   @{exec_path} mr,
 
