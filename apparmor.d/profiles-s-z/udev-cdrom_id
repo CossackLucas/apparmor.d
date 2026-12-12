@@ -17,6 +17,7 @@ profile udev-cdrom_id @{exec_path} {
   / r,
 
   /etc/udev/udev.conf r,
+  /etc/udev/udev.conf.d/{,*} r,
 
   /dev/sr@{int} r,
 
