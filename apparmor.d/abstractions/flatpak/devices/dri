@@ -21,6 +21,9 @@
   @{PROC}/driver/nvidia/capabilities/mig/config r,
   @{PROC}/sys/vm/nr_hugepages r,
 
+  # Access to display configuration
+  @{att}/dev/dri/card@{int} rw,
+
   # Video Acceleration API
   @{att}/dev/dri/renderD128 rw,
   @{att}/dev/dri/renderD129 rw,
