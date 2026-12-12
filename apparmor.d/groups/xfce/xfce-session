@@ -17,8 +17,16 @@ profile xfce-session @{exec_path} flags=(attach_disconnected) {
   include <abstractions/xfce>
 
   signal (receive) set=(term) peer=lightdm,
+  signal (send)    set=(term) peer=ssh-agent,
 
   #aa:dbus own bus=session name=org.xfce.SessionManager
+
+  #aa:dbus talk bus=system name=org.freedesktop.login1 label="@{p_systemd_logind}"
+
+  dbus send bus=system path=/org/freedesktop/DisplayManager/Seat@{int}
+       interface=org.freedesktop.DBus.Properties
+       member=GetAll
+       peer=(name=@{busname}, label=lightdm),
 
   @{exec_path} mr,
 
@@ -33,12 +41,23 @@ profile xfce-session @{exec_path} flags=(attach_disconnected) {
   #aa:exec xfce-notifyd
   #aa:exec polkit-gnome-authentication-agent
 
+  # bwrap needs to be overwritten, for usage of glycin
+  #aa:only apparmor<5.0 ubuntu
+  @{bin}/bwrap  Px -> glycin,
+
+  #aa:exclude ubuntu
+  #aa:only apparmor>=5.0
+  @{bin}/bwrap  Px -> :glycin:bwrap,
+
   /usr/share/kde-power-savings-disable-in-vms/{,**} r,
   /usr/share/kde-screen-locker-disable-in-vms/{,**} r,
 
   /etc/xdg/ r,
   /etc/xdg/autostart/ r,
   /etc/xdg/autostart/*.desktop r,
+
+  owner @{HOME}/.ICEauthority w,
+  owner @{HOME}/.xsession-errors w, # file_inherit
 
   owner @{user_cache_dirs}/sessions/{,**} rw,
   owner @{user_config_dirs}/autostart/ r,
@@ -56,13 +75,18 @@ profile xfce-session @{exec_path} flags=(attach_disconnected) {
     include <abstractions/base>
     include <abstractions/app/systemctl>
 
+    owner @{HOME}/.xsession-errors w, # file_inherit
+
     include if exists <local/xfce-session_systemctl>
   }
 
   profile dbus flags=(attach_disconnected) {
     include <abstractions/base>
+    include <abstractions/bus-session>
 
     @{bin}/dbus-update-activation-environment mr,
+
+    owner @{HOME}/.xsession-errors w,
 
     owner @{user_share_dirs}/sddm/xorg-session.log rw,
 

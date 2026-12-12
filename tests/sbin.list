@@ -416,6 +416,9 @@ libguestfs-make-fixed-appliance
 libgvc6-config-update
 libvirt-dbus
 libvirtd
+lightdm
+lightdm-*-greeter
+lightdm-gtk-greeter
 llcstat-bpfcc
 lnstat
 loads.bt
@@ -873,6 +876,7 @@ wqlat-bpfcc
 writeback.bt
 wrmsr
 wsdd
+xfpm-power-backlight-helper
 xfs_
 xfs_admin
 xfs_bmap
