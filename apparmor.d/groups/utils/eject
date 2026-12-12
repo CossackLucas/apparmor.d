@@ -30,6 +30,8 @@ profile eject @{exec_path} {
   owner @{PROC}/@{pid}/mounts r,
   owner @{PROC}/@{pid}/mountinfo r,
 
+  owner /dev/pts/@{int} rw, # file_inherit
+
   include if exists <local/eject>
 }
 
