@@ -12,11 +12,13 @@ profile cupsd @{exec_path} flags=(attach_disconnected) {
   include <abstractions/authentication>
   include <abstractions/avahi-observe>
   include <abstractions/bus-system>
+  include <abstractions/bus/system/org.freedesktop.Avahi.EntryGroup>
   include <abstractions/bus/system/org.freedesktop.Avahi.Server>
   include <abstractions/bus/system/org.freedesktop.Avahi.ServiceBrowser>
   include <abstractions/bus/system/org.freedesktop.ColorManager>
   include <abstractions/cups-backend>
   include <abstractions/nameservice-strict>
+  include <abstractions/network/netlink>
   include <abstractions/python>
 
   capability audit_write,
@@ -52,6 +54,11 @@ profile cupsd @{exec_path} flags=(attach_disconnected) {
 
   unix type=stream peer=(label=cups-backend-*),
   unix type=stream peer=(label=ippfind),
+
+  dbus send bus=system path=/org/freedesktop/home1
+       interface=org.freedesktop.home1.Manager
+       member=GetUserRecordByName
+       peer=(name=org.freedesktop.home1, label="@{p_systemd_homed}"),
 
   @{exec_path} mr,
 
