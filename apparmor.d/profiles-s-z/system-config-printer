@@ -27,8 +27,8 @@ profile system-config-printer @{exec_path} flags=(complain) {
   @{exec_path} mrix,
 
   @{sh_path}                  rix,
-  @{lib}/cups/*/*            rPUx,
-  /usr/share/hplip/query.py  rPUx,
+  audit @{lib}/cups/*/*            rPUx,
+  audit /usr/share/hplip/query.py  rPUx,
 
   /usr/share/cups/data/testprint r,
   /usr/share/system-config-printer/{,**} r,
