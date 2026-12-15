@@ -21,6 +21,8 @@ profile lslogins @{exec_path} {
   @{log}/lastlog r,
   @{log}/wtmp rk,
 
+  /var/lib/lastlog/lastlog2.db rk,
+
   @{PROC}/ r,
 
   include if exists <local/lslogins>
