@@ -94,6 +94,7 @@ profile firefox @{exec_path} flags=(attach_disconnected) {
   owner @{tmp}/MozillaBackgroundTask-*/.parentlock k,
   owner @{tmp}/MozillaBackgroundTask-*/{**,} rw,
   owner @{tmp}/Mozillato-be-removed-cachePurge-{@{hex15},@{hex16}} rwk,
+  owner @{tmp}/security_state/ rw,
 
   owner /var/tmp/dbTemp.@{rand6}/ rw,
 
