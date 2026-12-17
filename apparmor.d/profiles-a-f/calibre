@@ -22,6 +22,7 @@ profile calibre @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   include <abstractions/bus/system/org.freedesktop.UDisks2>
   include <abstractions/common/qt-webengine>
   include <abstractions/dconf-write>
+  include <abstractions/deny-widevine-access>
   include <abstractions/desktop>
   include <abstractions/devices-usb>
   include <abstractions/disks-read>
@@ -203,6 +204,7 @@ profile calibre @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   profile webengine {
     include <abstractions/base>
     include <abstractions/common/qt-webengine>
+    include <abstractions/deny-widevine-access>
     include <abstractions/graphics>
 
     signal receive set=term peer=calibre,
