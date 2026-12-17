@@ -9,17 +9,30 @@ include <tunables/global>
 @{exec_path} = @{bin}/xfce4-screensaver
 profile xfce-screensaver @{exec_path} flags=(attach_disconnected) {
   include <abstractions/base>
-  include <abstractions/bus-session>
+  include <abstractions/accounts-observe>
   include <abstractions/authentication>
   include <abstractions/graphics>
+  include <abstractions/login-observe>
   include <abstractions/xfce>
   include <abstractions/nameservice-strict>
+  include <abstractions/network/netlink>
+  include <abstractions/screen-inhibit>
+
+  unix bind type=stream addr=@@{udbus}/bus/auththread/system,
 
   #aa:dbus own bus=session name=org.xfce.ScreenSaver
+
+  #aa:dbus talk bus=system name=org.freedesktop.login1 label="@{p_systemd_logind}"
+
+  dbus send bus=system path=/org/freedesktop/home1
+       interface=org.freedesktop.home1.Manager
+       member=GetUserRecordByName
+       peer=(name=org.freedesktop.home1, label="@{p_systemd_homed}"),
 
   @{exec_path} mr,
 
   @{sh_path}    rix,
+  @{bin}/pgrep   Cx -> pgrep,
   @{bin}/pidof  rix,
   @{bin}/wc     rix,
 
@@ -28,7 +41,33 @@ profile xfce-screensaver @{exec_path} flags=(attach_disconnected) {
 
   /etc/xdg/menus/xfce4-screensavers.menu r,
 
+  /usr/share/backgrounds/** r,
+
+  / r,
+
+  owner @{run}/faillock/user rwk,
+
   @{att}@{run}/systemd/inhibit/@{int}.ref rw,
+
+  owner @{PROC}/@{pid}/cgroup r,
+
+  /dev/tty rw,
+
+  # Inherit Silencer
+  deny @{user_share_dirs}/gvfs-metadata/* r,
+
+  profile pgrep {
+    include <abstractions/base>
+    include <abstractions/app/pgrep>
+
+    @{lib}/ r,
+
+    owner @{HOME}/.xsession-errors w, # file_inherit
+
+    owner @{PROC}/@{pid}/task/ r,
+
+    include if exists <local/xfce-screensaver_pgrep>
+  }
 
   include if exists <local/xfce-screensaver>
 }

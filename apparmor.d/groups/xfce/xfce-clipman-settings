@@ -9,7 +9,7 @@ include <tunables/global>
 @{exec_path} = @{bin}/xfce4-clipman-settings
 profile xfce-clipman-settings @{exec_path} {
   include <abstractions/base>
-  include <abstractions/bus-session>
+  include <abstractions/nameservice-strict>
   include <abstractions/xfce>
 
   #aa:dbus own bus=session name=org.xfce.clipman.settings
@@ -20,7 +20,12 @@ profile xfce-clipman-settings @{exec_path} {
 
   /etc/xdg/xfce4/panel/xfce4-clipman-actions.xml r,
 
+   / r,
+
+  owner @{user_config_dirs}/xfce4/panel/.goutputstream-@{rand6} rw,
   owner @{user_config_dirs}/xfce4/panel/xfce4-clipman-actions.xml rw,
+
+  owner @{PROC}/@{pid}/cgroup r,
 
   include if exists <local/xfce-clipman-settings>
 }

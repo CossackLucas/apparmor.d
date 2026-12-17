@@ -30,9 +30,17 @@ profile startxfce @{exec_path} {
 
   owner @{HOME}/.Xdefaults r,
 
+  @{sys}/devices/virtual/tty/tty0/active r,
+
   profile systemctl flags=(attach_disconnected) {
     include <abstractions/base>
     include <abstractions/app/systemctl>
+
+    @{bin}/less rix,
+
+    owner @{HOME}/.xsession-errors w,
+
+    owner @{user_state_dirs}/lesshst r,
 
     include if exists <local/startxfce_systemctl>
   }

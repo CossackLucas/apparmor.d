@@ -48,6 +48,7 @@ profile :glycin:bwrap flags=(attach_disconnected) {
   deny /usr/share/nvidia/** r,
   deny /usr/share/qt6/** r,
   deny /usr/share/themes/** r,
+  deny /usr/share/wallpapers/** r,
   deny owner @{HOME}/.*/** rw,
   deny owner /tmp/*/** w,
   deny /opt/*/** rw,
