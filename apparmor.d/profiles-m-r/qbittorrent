@@ -19,6 +19,10 @@ profile qbittorrent @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   include <abstractions/ibus-strict>
   include <abstractions/kde-globals-write>
   include <abstractions/nameservice-strict>
+  include <abstractions/network/netlink>
+  include <abstractions/network/in/bittorrent>
+  include <abstractions/network/out/bittorrent>
+  include <abstractions/network/out/https>
   include <abstractions/private-files-strict>
   include <abstractions/qt>
   include <abstractions/qt-compose-cache-write>
@@ -26,14 +30,9 @@ profile qbittorrent @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   include <abstractions/ssl_certs>
   include <abstractions/user-download-strict>
 
-  signal send set=(term, kill) peer=qbittorrent//python,
-
-  network inet dgram,
-  network inet6 dgram,
-  network inet stream,
-  network inet6 stream,
   network netlink dgram,
-  network netlink raw,
+
+  #aa:dbus see bus=system name=org.freedesktop.login1 label=@{p_systemd_logind}
 
   @{exec_path} mr,
 
@@ -116,28 +115,27 @@ profile qbittorrent @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   profile python {
     include <abstractions/base>
     include <abstractions/nameservice-strict>
+    include <abstractions/network/netlink>
+    include <abstractions/network/out/https>
     include <abstractions/python>
     include <abstractions/ssl_certs>
 
     signal (receive) set=(term, kill) peer=qbittorrent,
 
-    network inet dgram,
-    network inet6 dgram,
-    network inet stream,
-    network inet6 stream,
-    network netlink raw,
-
-    @{python_path} r,
+    @{python_path} rix,
 
     owner @{user_share_dirs}/{,data/}qBittorrent/nova@{int}/{,**} rw,
 
     owner @{user_torrents_dirs}/** r,
 
-    owner /dev/shm/sem.mp-@{word8} rwl -> /dev/shm/@{int},
-    owner /dev/shm/* rw,
+    owner /dev/shm/sem.@{rand6} rw,
+    owner /dev/shm/sem.mp-@{word8} rwl -> /dev/shm/sem.@{rand6},
 
     owner @{tmp}/@{int} rw,
     owner @{tmp}/tmp* rw,
+
+    owner @{PROC}/@{pid}/stat r,
+    owner @{PROC}/@{pid}/fd/ r,
 
     deny /dev/dri/card@{int} rw,
 

@@ -16,6 +16,7 @@ profile systemd-inhibit @{exec_path} flags=(attach_disconnected) {
   capability sys_resource,
 
   signal receive set=term peer=@{p_packagekitd},
+  signal receive set=term peer=psd,
 
   @{exec_path} mr,
 
