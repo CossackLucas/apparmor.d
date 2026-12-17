@@ -50,8 +50,6 @@ profile baloo @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   owner @{PROC}/@{pid}/mounts r,
   owner @{PROC}/@{pid}/mountinfo r,
 
-  /dev/tty r,
-
   include if exists <local/baloo>
 }
 

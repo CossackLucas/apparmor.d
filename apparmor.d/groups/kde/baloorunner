@@ -8,7 +8,7 @@ include <tunables/global>
 
 @{exec_path}  = @{lib}/baloorunner
 @{exec_path} += @{lib}/@{multiarch}/{,libexec/}baloorunner
-profile baloorunner @{exec_path} {
+profile baloorunner @{exec_path} flags=(attach_disconnected) {
   include <abstractions/base>
   include <abstractions/deny-sensitive-home>
   include <abstractions/fontconfig-cache-write>
