@@ -14,6 +14,7 @@ profile okular @{exec_path} flags=(mediate_deleted) {
   include <abstractions/base>
   include <abstractions/audio-client>
   include <abstractions/common/kde>
+  include <abstractions/deny-home-dotfiles>
   include <abstractions/devices-usb>
   include <abstractions/kde-export-settings>
   include <abstractions/nameservice-strict>
@@ -25,6 +26,18 @@ profile okular @{exec_path} flags=(mediate_deleted) {
   include <abstractions/user-read-strict>
   include <abstractions/user-write-strict>
 
+  if "kde" in @{DE} {
+    include <abstractions/kde-file-dialog>
+  }
+
+  if "gnome" in @{DE} {
+    include <abstractions/gnome-file-dialog>
+  }
+
+  network inet dgram,
+  network inet6 dgram,
+  network netlink raw,
+
   ptrace read peer=@{p_systemd},
 
   signal send set=term peer=kioworker,
@@ -34,10 +47,12 @@ profile okular @{exec_path} flags=(mediate_deleted) {
 
   @{exec_path} mr,
 
-  @{bin}/testparm          rix,
-  @{bin}/net               rix,
+  @{bin}/baloo_filemetadata_temp_extractor rix,
+
+  @{bin}/net               rPx,
   @{bin}/ps2pdf            rPUx,
   @{bin}/speech-dispatcher rPx,
+  @{bin}/testparm          rPx,
 
   @{bin}/gpg{,2}  rCx -> gpg,
   @{bin}/gpgconf  rCx -> gpg,
@@ -56,11 +71,7 @@ profile okular @{exec_path} flags=(mediate_deleted) {
   /etc/exports r,
   /etc/fstab r,
   /etc/xdg/dolphinrc r,
-  @{etc_ro}/krb5.conf r,
-  @{etc_ro}/krb5.conf.d/{,**} r,
   @{etc_ro}/vdpau_wrapper.cfg r,
-
-  owner /var/cache/samba/ w,
 
   / r,
   @{bin}/ r,
@@ -70,6 +81,7 @@ profile okular @{exec_path} flags=(mediate_deleted) {
 
   /var/tmp/ r,
 
+  owner @{user_config_dirs}/baloofileinformationrc r,
   owner @{user_config_dirs}/kbookmarkrc r,
   owner @{user_config_dirs}/KDE/*.conf r,
   owner @{user_config_dirs}/kioslaverc r,
@@ -120,6 +132,10 @@ profile okular @{exec_path} flags=(mediate_deleted) {
   owner @{PROC}/@{pid}/mounts r,
 
   /dev/rfkill r,  # sending via Bluetooth
+
+  # Silencing requests for printing
+  deny network inet stream,
+  deny network inet6 stream,
 
   profile gpg {
     include <abstractions/base>

@@ -360,11 +360,7 @@
     include <abstractions/base>
     include <abstractions/graphics>
     include <abstractions/nameservice-strict>
-
     network netlink raw,
-
-    @{lib_dirs}/vaapitest mr,
-
     owner @{tmp}/@{name}/.parentlock rw,
 
           @{PROC}/version r,
