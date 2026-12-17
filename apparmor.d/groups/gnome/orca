@@ -36,6 +36,7 @@ profile orca @{exec_path} flags=(attach_disconnected) {
   owner @{user_share_dirs}/orca/{,**} rw,
 
   owner @{run}/user/@{uid}/speech-dispatcher/speechd.sock rw,
+  owner @{run}/user/@{uid}/systemd/notify w,
 
   owner @{PROC}/@{pid}/mounts r,
 

@@ -1,0 +1,25 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{bin}/firewall-cmd
+profile firewall-cmd @{exec_path} flags=(attach_disconnected) {
+  include <abstractions/base>
+  include <abstractions/bus-system>
+  include <abstractions/nameservice-strict>
+  include <abstractions/python>
+
+  capability dac_read_search,
+
+  #aa:dbus talk bus=system name=org.fedoraproject.FirewallD1 label=firewalld
+
+  @{exec_path} mr,
+
+  include if exists <local/firewall-cmd>
+}
+
+# vim:syntax=apparmor
