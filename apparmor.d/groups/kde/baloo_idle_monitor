@@ -1,0 +1,23 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{lib}/kf6/baloo_idle_monitor
+
+profile baloo_idle_monitor @{exec_path} {
+  include <abstractions/base>
+  include <abstractions/bus-session>
+  include <abstractions/wayland-strict>
+
+  @{exec_path} mr,
+
+  /dev/tty r,
+
+  include if exists <local/baloo_idle_monitor>
+}
+
+# vim:syntax=apparmor
