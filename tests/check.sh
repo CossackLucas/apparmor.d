@@ -285,8 +285,8 @@ _check_access() {
 }
 
 readonly TRANSITION_MUST_CI=( # Must transition to 'ix' or 'Cx'
-    chgrp chmod chown cp find head install link ln ls mkdir mktemp mv rm rmdir
-    sed shred stat tail tee test timeout touch truncate unlink
+    chgrp chmod chown cp find head install keyctl link ln ls mkdir mktemp mv rm
+    rmdir sed shred stat tail tee test timeout touch truncate unlink
 )
 readonly TRANSITION_MUST_PC=( # Must transition to 'Px'
     ischroot who

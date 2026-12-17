@@ -19,6 +19,8 @@ profile numlockx @{exec_path} {
   owner /dev/tty@{u8} rw,
   owner @{HOME}/.xsession-errors w,
 
+  @{run}/lightdm/root/:@{int} r,
+
   include if exists <local/numlockx>
 }
 

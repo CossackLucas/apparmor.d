@@ -23,6 +23,8 @@ profile systemd-stdio-bridge @{exec_path} flags=(attach_disconnected) {
 
   @{exec_path} mr,
 
+  /dev/pts/@{u8} rw, # file_inherit
+
   include if exists <local/systemd-stdio-bridge>
 }
 

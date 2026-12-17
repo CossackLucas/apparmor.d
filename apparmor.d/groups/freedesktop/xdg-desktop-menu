@@ -22,6 +22,10 @@ profile xdg-desktop-menu @{exec_path} flags=(complain) {
   @{bin}/update-desktop-database  Px,
   @{bin}/xprop                    Px,
 
+  /usr/share/applications/*.desktop w,
+
+  @{tmp}/**.desktop r,
+
   profile bus flags=(complain) {
     include <abstractions/base>
     include <abstractions/app/bus>

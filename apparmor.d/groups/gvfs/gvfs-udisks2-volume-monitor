@@ -24,8 +24,9 @@ profile gvfs-udisks2-volume-monitor @{exec_path} flags=(attach_disconnected) {
 
   capability sys_ptrace,
 
-  network inet stream,
-  network inet6 stream,
+  #network inet stream,
+  #network inet6 stream,
+  audit network tcp,
 
   signal (send) set=(term, kill) peer=mount,
 
@@ -60,6 +61,8 @@ profile gvfs-udisks2-volume-monitor @{exec_path} flags=(attach_disconnected) {
   @{run}/systemd/users/@{uid} r,
 
         @{PROC}/ r,
+        @{PROC}/@{pids}/attr/current r,
+        @{PROC}/@{pids}/maps r,
         @{PROC}/@{pids}/net/* r,
         @{PROC}/@{pids}/stat r,
         @{PROC}/1/cgroup r,

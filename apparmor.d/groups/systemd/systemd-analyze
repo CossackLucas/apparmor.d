@@ -14,6 +14,7 @@ profile systemd-analyze @{exec_path} flags=(attach_disconnected) {
   include <abstractions/bus/system/org.freedesktop.hostname1>
   include <abstractions/common/systemd>
   include <abstractions/consoles>
+  include <abstractions/network/netlink>
   include <abstractions/sys/dmi-full>
   include <abstractions/sys/firmware>
   include <abstractions/tpm>
@@ -25,7 +26,6 @@ profile systemd-analyze @{exec_path} flags=(attach_disconnected) {
   capability sys_resource,
 
   network inet dgram,
-  network netlink raw,
 
   signal (send) peer=child-pager,
 
@@ -59,6 +59,8 @@ profile systemd-analyze @{exec_path} flags=(attach_disconnected) {
   /etc/default/locale r,
   /etc/systemd/** r,
 
+  @{efi}/ r, # file_inherit
+
   owner @{tmp}/systemd-temporary-*/ rw,
 
   @{att}@{run}/systemd/private rw,
@@ -87,7 +89,6 @@ profile systemd-analyze @{exec_path} flags=(attach_disconnected) {
   @{sys}/fs/cgroup/unified/**/init.scope/ rw,
   @{sys}/module/**/uevent r,
 
-  @{sys}/devices/virtual/dmi/id/ r,
   @{sys}/firmware/efi/efivars/LoaderTimeInitUSec-@{uuid} r,
   @{sys}/firmware/efi/efivars/LoaderTimeExecUSec-@{uuid} r,
 

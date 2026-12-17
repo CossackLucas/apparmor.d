@@ -12,7 +12,9 @@ profile systemd-detect-virt @{exec_path} flags=(attach_disconnected) {
   include <abstractions/base>
   include <abstractions/consoles>
   include <abstractions/sys/dmi>
+  include <abstractions/sys/firmware>
 
+  capability sys_admin,
   capability sys_ptrace,
 
   ptrace read peer=@{p_systemd},
@@ -23,7 +25,6 @@ profile systemd-detect-virt @{exec_path} flags=(attach_disconnected) {
   @{run}/host/container-manager r,
   @{run}/systemd/container r,
 
-  @{sys}/firmware/dmi/entries/*/raw r,
   @{sys}/firmware/uv/prot_virt_guest r,
   @{sys}/hypervisor/properties/features r,
   @{sys}/hypervisor/type r,
@@ -38,6 +39,12 @@ profile systemd-detect-virt @{exec_path} flags=(attach_disconnected) {
   @{PROC}/xen/capabilities r,
 
   /dev/cpu/@{int}/msr r,
+
+  # file_inherit
+  @{efi}/ r,
+
+  /var/tmp/dracut.@{rand6}/systemd-cat w,
+  /var/tmp/dracut.@{rand6}@{w}/systemd-cat w,
 
   deny capability net_admin,
   deny capability perfmon,
