@@ -93,6 +93,7 @@ profile makepkg @{exec_path} flags=(attach_disconnected,mediate_deleted) {
     signal send set=(term winch) peer=pacman//systemctl,
     signal send set=(term winch) peer=systemd-tty-ask-password-agent,
     signal send set=(term winch) peer=unconfined,
+    signal send set=(winch), # send the signal to any profile run by sudo
 
     @{bin}/pacman Px,
 
