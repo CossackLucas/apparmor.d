@@ -18,6 +18,9 @@ profile okular @{exec_path} {
   include <abstractions/devices-usb>
   include <abstractions/kde-export-settings>
   include <abstractions/nameservice-strict>
+  include <abstractions/network/netlink>
+  include <abstractions/network/lo/tcp> # printing
+  include <abstractions/network/out/ipp>
   include <abstractions/ssl_certs>
   include <abstractions/sys/dmi>
   include <abstractions/user-download-strict>
@@ -30,11 +33,9 @@ profile okular @{exec_path} {
 
   if "gnome" in @{DE} {
     include <abstractions/gnome-file-dialog>
-  }
-
-  network inet dgram,
-  network inet6 dgram,
-  network netlink raw,
+  } 
+  
+  audit network udp,
 
   ptrace read peer=@{p_systemd},
 
@@ -102,6 +103,7 @@ profile okular @{exec_path} {
   owner @{user_config_dirs}/mozilla/firefox/*/pkcs11.txt rw,
   owner @{user_config_dirs}/mozilla/firefox/*/{cert9,key4}.db-journal rw,
 
+  owner @{user_share_dirs}/recently-used.xbel l -> @{user_share_dirs}/#@{int},
   owner @{user_share_dirs}/user-places.xbel r,
   # Needed to read krunner addons' documentation
   owner @{user_share_dirs}/krunner-sources/** r,
@@ -133,10 +135,6 @@ profile okular @{exec_path} {
 
   /dev/rfkill r,  # sending via Bluetooth
   /dev/tty r,
-
-  # Silencing requests for printing
-  deny network inet stream,
-  deny network inet6 stream,
 
   profile gpg {
     include <abstractions/base>

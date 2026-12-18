@@ -10,12 +10,8 @@ include <tunables/global>
 profile net @{exec_path} {
   include <abstractions/base>
   include <abstractions/nameservice-strict>
-
-  network inet dgram,
-  network inet6 dgram,
-  network inet stream,
-  network inet6 stream,
-  network netlink raw,
+  include <abstractions/network/netlink>
+  include <abstractions/network/udp>
 
   @{exec_path} mr,
 
@@ -23,7 +19,7 @@ profile net @{exec_path} {
   @{etc_ro}/krb5.conf.d/{,**} r,
   /etc/samba/smb.conf r,
 
-  owner /var/cache/samba/ w, # ToDo: what to do?
+  owner /var/cache/samba/ w,
 
   # Inherit Silencer
   deny /usr/share/sounds/** r,

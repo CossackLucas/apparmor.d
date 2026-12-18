@@ -10,12 +10,7 @@ include <tunables/global>
 profile testparm @{exec_path} {
   include <abstractions/base>
   include <abstractions/nameservice-strict>
-
-  network inet dgram,
-  network inet6 dgram,
-  network inet stream,
-  network inet6 stream,
-  network netlink raw,
+  include <abstractions/network/netlink>
 
   @{exec_path} mr,
 
@@ -26,7 +21,7 @@ profile testparm @{exec_path} {
 
   @{run}/samba/ r,
 
-  @{PROC}/sys/crypto/fips_enabled r,
+  owner /dev/pts/@{u8} rw, # file_inherit
 
   # Inherit Silencer
   deny /usr/share/sounds/** r,
