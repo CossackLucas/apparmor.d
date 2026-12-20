@@ -36,6 +36,8 @@ profile snapper @{exec_path} flags=(attach_disconnected) {
   /tmp/sdbootutil.@{rand6}/snapper.json w,
   /tmp/sdbootutil.@{rand6}/tmp w, # file_inherit
 
+  @{run}/sdbootutil/lock w, # file_inherit
+
   /dev/pts/@{int} rw, # file_inherit
 
   include if exists <local/snapper>

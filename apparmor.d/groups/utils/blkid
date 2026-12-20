@@ -39,6 +39,7 @@ profile blkid @{exec_path} flags=(attach_disconnected) {
   @{run}/blkid/ rw,
   @{run}/blkid/blkid.tab{,-@{rand6}} rw,
   @{run}/blkid/blkid.tab.old rwl -> @{run}/blkid/blkid.tab,
+  @{run}/sdbootutil/lock w, # file_inherit
 
   @{PROC}/@{pid}/mounts r,
   @{PROC}/partitions r,

@@ -63,6 +63,8 @@ profile dracut-install @{exec_path} {
   /var/tmp/mkinitramfs_@{rand6}/usr/lib/modules/*/modules.* rw,
   /var/tmp/mkinitramfs_@{rand6}/usr/lib/modules/*/updates/{,**} r,
 
+  @{run}/sdbootutil/lock w, # file_inherit
+
   @{sys}/devices/{,**} r,
   @{sys}/module/compression r,
 

@@ -26,6 +26,8 @@ profile findmnt @{exec_path} flags=(attach_disconnected,complain) {
   /*/*/ r,
   /*/*/*/ r,
 
+  @{run}/sdbootutil/lock w, # file_inherit
+
   @{PROC}/@{pids}/mountinfo r,
 
   # file_inherit

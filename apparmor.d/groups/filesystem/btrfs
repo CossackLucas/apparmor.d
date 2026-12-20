@@ -52,6 +52,7 @@ profile btrfs @{exec_path} flags=(attach_disconnected) {
 
   @{run}/blkid/blkid.tab{,-@{rand6}} rw,
   @{run}/blkid/blkid.tab.old rwl -> @{run}/blkid/blkid.tab,
+  @{run}/sdbootutil/lock w, # file_inherit
   @{run}/snapper-tools-*/ r,
   @{run}/snapper-tools-@{rand6}/@/.snapshots/@{int}/snapshot r,
   @{run}/BtrfsAssistant/@{uuid}/ r,

@@ -31,6 +31,8 @@ profile plymouth-set-default-theme @{exec_path} flags=(attach_disconnected) {
   /var/tmp/dracut.@{rand6}/systemd-cat w,
   /var/tmp/dracut.@{rand6}@{w}/systemd-cat w,
 
+  @{run}/sdbootutil/lock w, # file_inherit
+
   include if exists <local/plymouth-set-default-theme>
 }
 
