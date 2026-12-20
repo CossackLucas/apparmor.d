@@ -73,6 +73,8 @@ profile plymouth-populate-initrd @{exec_path} {
   /var/tmp/dracut.@{rand6}/systemd-cat w, # file_inherit
   /var/tmp/dracut.@{rand6}@{w}/systemd-cat w, # file_inherit
 
+  @{run}/sdbootutil/lock w, # file_inherit
+
   @{sys}/fs/cgroup/system.slice/cpu.max r,
   @{sys}/fs/cgroup/system.slice/dbus.service/cpu.max r,
   @{sys}/fs/cgroup/user.slice/cpu.max r,

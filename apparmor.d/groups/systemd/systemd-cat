@@ -20,10 +20,14 @@ profile systemd-cat @{exec_path} flags=(attach_disconnected) {
   @{bin}/echo  ix,
   @{bin}/pwd   ix,
 
+  @{lib}/snapper/plugins/*.snapper PUx,
+
   @{efi}/ r, # file_inherit
 
   /var/tmp/dracut.@{rand6}/systemd-cat r,
   /var/tmp/dracut.@{rand6}@{w}/systemd-cat r,
+
+  @{run}/sdbootutil/lock w, # file_inherit
 
   include if exists <local/systemd-cat>
 }

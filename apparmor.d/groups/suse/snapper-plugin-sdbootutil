@@ -1,0 +1,32 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{lib}/snapper/plugins/10-sdbootutil.snapper
+profile snapper-plugin-sdbootutil @{exec_path} {
+  include <abstractions/base>
+  include <abstractions/nameservice-strict>
+
+  @{exec_path} mr,
+  
+  @{sh_path} r,
+
+  @{bin}/findmnt     Px,
+  @{bin}/{,e,f}grep rix,
+  @{bin}/sdbootutil  Px,
+  @{bin}/systemd-cat Px,
+
+  /etc/crypttab r,
+
+  / r,
+
+  /dev/tty rw,
+
+  include if exists <local/snapper-plugin-sdbootutil>
+}
+
+# vim:syntax=apparmor

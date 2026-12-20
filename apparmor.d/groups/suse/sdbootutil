@@ -13,6 +13,7 @@ profile sdbootutil @{exec_path} {
   include <abstractions/nameservice-strict>
 
   capability dac_read_search,
+  capability linux_immutable,
 
   @{exec_path} mr,
 
@@ -24,6 +25,7 @@ profile sdbootutil @{exec_path} {
   @{bin}/bootctl             rPx,
   @{bin}/cat                 rix,
   @{bin}/chattr              rix,
+  @{bin}/chmod               rix,
   @{bin}/cmp                 rix,
   @{bin}/cut                 rix,
   @{bin}/date                rix,
@@ -49,6 +51,7 @@ profile sdbootutil @{exec_path} {
   @{bin}/rm                  rix,
   @{bin}/sed                 rix,
   @{bin}/sha1sum             rix,
+  @{bin}/sha256sum           rix,
   @{bin}/snapper              Px,
   @{bin}/sort                rix,
   @{bin}/stat                rix,
@@ -65,6 +68,7 @@ profile sdbootutil @{exec_path} {
 
   /etc/crypttab r,
   /etc/default/sdbootutil r,
+  /etc/kernel/cmdline r,
   /etc/kernel/entry-token r,
   /etc/sysconfig/bootloader r,
 
@@ -73,8 +77,7 @@ profile sdbootutil @{exec_path} {
   @{HOME}/ r,
 
   /.snapshots/  r,
-  /.snapshots/@{int}/snapshot/etc/kernel/cmdline r,
-  /.snapshots/@{int}/snapshot/etc/machine-id r,
+  /.snapshots/@{int}/snapshot/etc/** r,
   /.snapshots/@{int}/snapshot/@{lib}/os-release r,
   /.snapshots/@{int}/snapshot/@{lib}/sdbootutil/entries.d/{,**} r,
   /.snapshots/@{int}/snapshot/@{lib}/systemd/@{efi}/systemd-bootx64.efi r,
@@ -91,10 +94,17 @@ profile sdbootutil @{exec_path} {
   @{efi}/EFI/{,systemd/} r,
   @{efi}/EFI/systemd/* rw,
   @{efi}/EFI/BOOT/*.{EFI,efi} w,
+  @{efi}/opensuse-*/{,*/} r,
   @{efi}/opensuse-*/*/initrd-@{hex} w,
+
+  /var/lib/sdbootutil/initrd-inputs/ r,
+  /var/lib/sdbootutil/initrd-inputs/initrd-@{hex} w,
 
   /tmp/sdbootutil.@{rand6}/ rw,
   /tmp/sdbootutil.@{rand6}/* rw,
+
+  @{run}/sdbootutil/ w,
+  @{run}/sdbootutil/lock wk,
 
   @{sys}/firmware@{efi}/efivars/ r,
   @{sys}/firmware@{efi}/efivars/Boot@{h}@{h}@{h}@{h}-@{uuid} r,

@@ -25,6 +25,7 @@ profile lsblk @{exec_path} flags=(attach_disconnected) {
   owner @{PROC}/@{pid}/mountinfo r,
 
   @{run}/mount/utab r,
+  @{run}/sdbootutil/lock w, # file_inherit
 
   # File Inherit
   @{efi}/ r,

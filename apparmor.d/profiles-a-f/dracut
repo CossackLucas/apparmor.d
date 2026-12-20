@@ -108,6 +108,7 @@ profile dracut @{exec_path} flags=(attach_disconnected) {
 
   @{run}/modprobe.d/ r,
   @{run}/modprobe.d/*.conf r,
+  @{run}/sdbootutil/lock w, # file_inherit
 
   @{sys}/class/drm/ r,
   @{sys}/class/tpmrm/ r,
@@ -141,6 +142,8 @@ profile dracut @{exec_path} flags=(attach_disconnected) {
     /var/tmp/dracut.@{rand6}/{,**} rw,
     /var/tmp/dracut.@{rand6}@{w}/{,**} rw,
 
+    @{run}/sdbootutil/lock w, # file_inherit
+
     include if exists <local/dracut_systemctl>
   }
 
@@ -163,6 +166,8 @@ profile dracut @{exec_path} flags=(attach_disconnected) {
     /var/tmp/dracut.@{rand6}@{w}/modules/*/ r,
     /var/tmp/dracut.@{rand6}@{w}/modules/*/kernel/{,**} rw,
     /var/tmp/dracut.@{rand6}@{w}/modules/*/modules.* rw,
+
+    @{run}/sdbootutil/lock w, # file_inherit
 
     @{sys}/module/compression r,
     @{sys}/module/**/initstate r,
@@ -194,6 +199,8 @@ profile dracut @{exec_path} flags=(attach_disconnected) {
 
     /var/tmp/dracut.@{rand6}/systemd-cat w,
     /var/tmp/dracut.@{rand6}@{w}/systemd-cat w,
+
+    @{run}/sdbootutil/lock w, # file_inherit
 
     include if exists <local/dracut_ldd>
   }

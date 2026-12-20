@@ -24,6 +24,8 @@ profile fc-list @{exec_path} {
   /var/tmp/dracut.@{rand6}/systemd-cat w,
   /var/tmp/dracut.@{rand6}@{w}/systemd-cat w,
 
+  @{run}/sdbootutil/lock w, # file_inherit
+
   include if exists <local/fc-list>
 }
 

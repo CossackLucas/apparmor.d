@@ -67,6 +67,7 @@ profile systemd-analyze @{exec_path} flags=(attach_disconnected) {
 
   @{run}/modprobe.d/{,*} r,
   @{run}/motd.d/{,*} r,
+  @{run}/sdbootutil/lock w, # file_inherit
   @{run}/systemd/generator/ r,
   @{run}/systemd/private rw,
   @{run}/systemd/resolve/stub-resolv.conf r,
