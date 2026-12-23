@@ -1,0 +1,35 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{bin}/colormgr
+profile colormgr @{exec_path} {
+  include <abstractions/base>
+  include <abstractions/bus-system>
+  include <abstractions/consoles>
+  include <abstractions/mime>
+  include <abstractions/nameservice-strict>
+
+  #aa:dbus talk bus=system name=org.freedesktop.ColorManager label="@{p_colord}"
+
+  @{exec_path} mr,
+
+  @{bin}/sqlite3 rix,
+
+  # ToDo: sources of icc files?
+
+  owner @{user_share_dirs}/icc/*.icc rw,
+
+  # ToDo: decide where to dump data
+  owner @{HOME}/colord-@{int10}.txt{,.@{int10}} rw,
+
+  /var/lib/colord/mapping.db rk,
+
+  include if exists <local/colormgr>
+}
+
+# vim:syntax=apparmor
