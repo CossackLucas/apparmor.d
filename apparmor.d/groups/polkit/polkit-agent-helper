@@ -66,6 +66,7 @@ profile polkit-agent-helper @{exec_path} flags=(attach_disconnected) {
   owner @{user_config_dirs}/Yubico/u2f_keys r,
 
         @{run}/faillock/@{user} rwk,
+        @{run}/polkit/agent-helper.socket rw,
   @{att}@{run}/systemd/home/@{user}.dont-suspend w,
 
         @{PROC}/@{pid}/cgroup r,

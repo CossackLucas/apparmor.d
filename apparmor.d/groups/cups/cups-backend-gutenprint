@@ -1,0 +1,27 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+# ToDO: !!! just a starting point
+
+@{exec_path} = @{lib}/cups/backend/gutenprint@{int2}+usb
+profile cups-backend-gutenprint @{exec_path} {
+  include <abstractions/base>
+  include <abstractions/devices-usb>
+  include <abstractions/network/netlink>
+
+  capability net_admin,
+  capability sys_admin,
+
+  @{exec_path} mr,
+
+  / r,
+
+  include if exists <local/cups-backend-gutenprint>
+}
+
+# vim:syntax=apparmor

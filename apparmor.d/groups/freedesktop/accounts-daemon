@@ -33,6 +33,7 @@ profile accounts-daemon @{exec_path} flags=(attach_disconnected) {
   @{bin}/chage       rPx,
   @{bin}/passwd      rPx,
   @{sbin}/chpasswd   rPx,
+  @{sbin}/useradd    rPx,
   @{sbin}/userdel    rPx,
   @{sbin}/usermod    rPx,
   @{bin}/locale     rPUx,
@@ -64,6 +65,7 @@ profile accounts-daemon @{exec_path} flags=(attach_disconnected) {
   owner @{HOME}/.pam_environment r,
 
   owner @{tmp}/gnome-control-center-user-icon-@{rand6} rw,
+  owner @{tmp}/systemsettings.@{rand6} r,
 
   @{att}@{run}/systemd/userdb/io.systemd.Machine rw,
 
