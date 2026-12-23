@@ -1,0 +1,33 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{bin}/testparm
+profile testparm @{exec_path} {
+  include <abstractions/base>
+  include <abstractions/nameservice-strict>
+  include <abstractions/network/netlink>
+
+  @{exec_path} mr,
+
+  /etc/samba/smb.conf r,
+
+  /var/lib/samba/ r,
+  /var/lib/samba/lock/ r,
+
+  @{run}/samba/ r,
+
+  owner /dev/pts/@{u8} rw, # file_inherit
+
+  # Inherit Silencer
+  deny /usr/share/sounds/** r,
+  deny @{user_share_dirs}/sounds/** r,
+
+  include if exists <local/testparm>
+}
+
+# vim:syntax=apparmor

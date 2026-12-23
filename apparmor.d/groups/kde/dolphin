@@ -24,11 +24,21 @@ profile dolphin @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   include <abstractions/nameservice-strict>
   include <abstractions/network/netlink>
   include <abstractions/network/out/domain>
+  include <abstractions/network/lo/tcp> # printing
+  include <abstractions/network/out/ipp>
   include <abstractions/recent-documents-write>
   include <abstractions/ssl_certs>
   include <abstractions/thumbnails-cache-write>
 
   mqueue (getattr r) type=posix /att/dolphin/,
+
+  if "kde" in @{DE} {
+    include <abstractions/kde-file-dialog>
+  }
+
+  if "gnome" in @{DE} {
+    include <abstractions/gnome-file-dialog>
+  }
 
   signal send set=hup peer=@{p_systemd},
   signal send set=term peer=kioworker,
@@ -50,8 +60,10 @@ profile dolphin @{exec_path} flags=(attach_disconnected,mediate_deleted) {
 
   priority=1 @{ldd_path} rix,
 
-  @{bin}/lsb_release    rPx,
-  @{thunderbird_path}   rPx,
+  @{bin}/lsb_release  rPx,
+  @{bin}/net          Px,
+  @{bin}/testparm     Px,
+  @{thunderbird_path} rPx,
 
   #aa:exec kioworker
   #aa:exec utempter
@@ -67,8 +79,8 @@ profile dolphin @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   /usr/share/templates/{,*.desktop} r,
   /usr/share/thumbnailers/{,**} r,
 
-  /etc/fstab r,
   /etc/exports r,
+  /etc/fstab r,
   /etc/xdg/arkrc r,
   /etc/xdg/dolphinrc r,
   /etc/xdg/ui/ui_standards.rc r,
