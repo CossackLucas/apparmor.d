@@ -8,7 +8,7 @@ abi <abi/5.0>,
 include <tunables/global>
 
 @{exec_path} = @{lib}/systemd/systemd-localed
-profile systemd-localed @{exec_path} flags=(attach_disconnected) {
+profile systemd-localed @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   include <abstractions/base>
   include <abstractions/bus-system>
   include <abstractions/consoles>
