@@ -8,7 +8,7 @@ abi <abi/5.0>,
 include <tunables/global>
 
 @{exec_path} = @{bin}/kernel-install
-profile kernel-install @{exec_path} {
+profile kernel-install @{exec_path} flags=(attach_disconnected) {
   include <abstractions/base>
   include <abstractions/consoles>
   include <abstractions/disks-read>
@@ -22,17 +22,21 @@ profile kernel-install @{exec_path} {
   @{exec_path} r,
   @{sh_path}        rix,
   @{coreutils_path} rix,
+  @{pager_path}     rPx -> child-pager,
+
+  @{sbin}/dkms      rPx,
   @{bin}/dracut     rPx,
   @{bin}/kmod       rCx -> kmod,
   @{bin}/mountpoint rix,
-  @{pager_path}     rPx -> child-pager,
   @{bin}/systemd-detect-virt Px,
 
+  @{lib}/dkms/dkms_autoinstaller rix,
   @{lib}/kernel/install.d/ r,
   @{lib}/kernel/install.d/@{int2}-*.install rix,
 
   /etc/kernel/install.d/ r,
   /etc/kernel/install.d/*.install rix,
+  /etc/kernel/postinst.d/dkms rix,
 
   @{lib}/os-release r,
   /etc/kernel/cmdline r,
@@ -43,6 +47,8 @@ profile kernel-install @{exec_path} {
   /var/lib/dbus/machine-id r,
 
   @{lib}/modules/*/modules.* w,
+
+  /usr/src/linux-headers-*/include/ r,
 
   / r,
 
@@ -62,6 +68,8 @@ profile kernel-install @{exec_path} {
   @{PROC}/cmdline r,
   @{PROC}/sys/fs/nr_open r,
   @{PROC}/sys/kernel/osrelease r,
+
+  /dev/pts/@{u8} rw,
 
   profile kmod {
     include <abstractions/base>

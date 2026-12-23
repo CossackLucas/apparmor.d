@@ -25,10 +25,14 @@ profile lsblk @{exec_path} flags=(attach_disconnected) {
   owner @{PROC}/@{pid}/mountinfo r,
 
   @{run}/mount/utab r,
+  @{run}/sdbootutil/lock w, # file_inherit
 
   # File Inherit
-  deny network inet stream,
-  deny network inet6 stream,
+  @{efi}/ r,
+
+  /tmp/sdbootutil.@{rand6}/devices.json w,
+
+  deny network tcp,
   deny owner @{user_share_dirs}/gnome-shell/session.gvdb rw,
   deny /dev/udmabuf rw,
 

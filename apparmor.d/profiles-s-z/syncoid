@@ -6,7 +6,7 @@ abi <abi/5.0>,
 
 include <tunables/global>
 
-@{exec_path} = /{usr/,}{local/,}{s,}bin/syncoid
+@{exec_path} = @{bin}/syncoid
 profile syncoid @{exec_path} flags=(complain) {
   include <abstractions/base>
   include <abstractions/consoles>
@@ -19,8 +19,8 @@ profile syncoid @{exec_path} flags=(complain) {
   @{bin}/mbuffer                 rix,
   @{bin}/ps                      rPx,
   @{bin}/pv                      rix,
-  /{usr/,}{local/,}{s,}bin/zfs   rPx,
-  /{usr/,}{local/,}{s,}bin/zpool rPx,
+  @{bin}/zfs                     rPx,
+  @{sbin}/zpool                  rPx,
 
   /etc/mbuffer.rc r,
 

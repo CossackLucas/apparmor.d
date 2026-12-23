@@ -19,6 +19,14 @@ profile plymouth @{exec_path} {
 
   @{PROC}/cmdline r,
 
+  # file_inherit
+  @{efi}/ r,
+
+  /var/tmp/dracut.@{rand6}/systemd-cat w,
+  /var/tmp/dracut.@{rand6}@{w}/systemd-cat w,
+
+  @{run}/sdbootutil/lock w, # file_inherit
+
   include if exists <local/plymouth>
 }
 

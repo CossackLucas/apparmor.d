@@ -29,11 +29,13 @@ profile bootctl @{exec_path} flags=(attach_disconnected,mediate_deleted) {
 
   @{pager_path} rPx -> child-pager,
 
-  @{efi}/ r,
+  @{efi}/{,**/} r,
   @{efi}/@{hex32}/ rw,
   @{efi}/EFI/{,**} rwl,
   @{efi}/loader/ rw,
   @{efi}/loader/** rwl -> @{efi}/loader/#@{int},
+  @{efi}/opensuse-*/*/ w,
+  @{efi}/opensuse-*/*/initrd-@{hex} w,
 
   /etc/kernel/.#entry-token@{hex16} rw,
   /etc/kernel/entry-token rw,
@@ -41,7 +43,10 @@ profile bootctl @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   /etc/machine-info r,
   /var/lib/dbus/machine-id r,
 
+  /tmp/sdbootutil.@{rand6}/bootctl.err w, # file_inherit
+
   @{run}/host/container-manager r,
+  @{run}/sdbootutil/lock w, # file_inherit
   @{run}/systemd/sysupdate/notify/io.systemd.BootControl rw,
 
   @{sys}/class/tpmrm/ r,

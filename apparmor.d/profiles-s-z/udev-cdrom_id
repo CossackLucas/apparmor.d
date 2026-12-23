@@ -9,7 +9,9 @@ include <tunables/global>
 @{exec_path} = @{lib}/udev/cdrom_id
 profile udev-cdrom_id @{exec_path} {
   include <abstractions/base>
+  include <abstractions/dev/read/cdrom>
 
+  capability sys_admin, # for eject/umount option
   capability sys_rawio,
 
   @{exec_path} mr,
@@ -17,8 +19,7 @@ profile udev-cdrom_id @{exec_path} {
   / r,
 
   /etc/udev/udev.conf r,
-
-  /dev/sr@{int} r,
+  /etc/udev/udev.conf.d/{,*} r,
 
   include if exists <local/udev-cdrom_id>
 }

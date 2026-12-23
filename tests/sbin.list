@@ -566,6 +566,7 @@ phpstat-bpfcc
 pidpersec-bpfcc
 pidpersec.bt
 pivot_root
+pktsetup
 plipconfig
 pluginviewer
 plymouth-set-default-theme
@@ -871,6 +872,7 @@ wpa_supplicant
 wqlat-bpfcc
 writeback.bt
 wrmsr
+wsdd
 xfs_
 xfs_admin
 xfs_bmap
@@ -907,7 +909,9 @@ zdump
 zerofree
 zfsdist-bpfcc
 zfsslower-bpfcc
+zgenhostid
 zic
+zpool
 zramctl
 zypp-refresh
 zypper-log

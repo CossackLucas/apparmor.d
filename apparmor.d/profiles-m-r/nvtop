@@ -22,6 +22,9 @@ profile nvtop @{exec_path} flags=(attach_disconnected) {
 
   ptrace read,
 
+  signal receive set=hup peer=@{terminal_names},
+  signal receive set=hup peer=ptyxis-agent,
+
   @{exec_path} mr,
 
   /usr/share/terminfo/** r,
@@ -37,6 +40,7 @@ profile nvtop @{exec_path} flags=(attach_disconnected) {
   @{run}/udev/data/c@{dynamic}:@{int} r,  # For dynamic assignment range 234 to 254, 384 to 511
 
   @{sys}/bus/ r,
+  @{sys}/class/accel/ r,
   @{sys}/devices/@{pci}/ r,
   @{sys}/devices/@{pci}/aer/ r,
   @{sys}/devices/@{pci}/current_link_{speed,width} r,
