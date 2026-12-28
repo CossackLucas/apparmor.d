@@ -43,6 +43,8 @@ profile dkms @{exec_path} flags=(attach_disconnected) {
   @{sh_path}       mr,
   @{coreutils_path} rix,
 
+  @{bin}/clang-@{int} Cx -> build,
+  @{bin}/gcc          Cx -> build,
   @{bin}/getopt      rix,
   @{bin}/kmod        rCx -> kmod,
   @{bin}/kmodsign   mrix,
@@ -188,11 +190,13 @@ profile dkms @{exec_path} flags=(attach_disconnected) {
 
     /usr/{,local/}include/ r,
     /usr/{,local/}include/**.h r,
+    /usr/{,local/}include/**/ r,
     /usr/src/linux-*/{,**}  r,
     /usr/src/*/dkms.@{word} r,
 
     @{tmp}/@{word8}{,/} rw,
     @{tmp}/@{word8}/** rwlk -> @{tmp}/@{word8}/**,
+    @{tmp}/*-@{hex6}.s rw,
     @{tmp}/*-@{hex6}.s.tmp rw,
     @{tmp}/*-@{hex6}-@{hex8}.s.tmp rw,
     @{tmp}/cc@{rand6}* rw,
