@@ -2,6 +2,8 @@
 # Copyright (C) 2025 Alexandre Pujol <alexandre@pujol.io>
 # SPDX-License-Identifier: GPL-2.0-only
 
+  /etc/userdb/{,**} r,
+
   @{run}/systemd/io.systemd.NamespaceResource rw,
   @{run}/systemd/resolve/io.systemd.Resolve rw,
 
