@@ -10,20 +10,20 @@ include <tunables/global>
 @{export_ext} = shortcuts pdf
 
 @{exec_path} = @{bin}/okular
-profile okular @{exec_path} {
+profile okular @{exec_path} flags=(mediate_deleted) {
   include <abstractions/base>
   include <abstractions/audio-client>
   include <abstractions/common/kde>
   include <abstractions/devices-usb>
   include <abstractions/kde-export-settings>
   include <abstractions/nameservice-strict>
+  include <abstractions/network/netlink>
+  include <abstractions/network/out/ipp>
   include <abstractions/ssl_certs>
   include <abstractions/sys/dmi>
   include <abstractions/user-download-strict>
   include <abstractions/user-read-strict>
   include <abstractions/user-write-strict>
-
-  network netlink raw,
 
   ptrace read peer=@{p_systemd},
 
@@ -118,11 +118,8 @@ profile okular @{exec_path} {
   owner @{PROC}/@{pid}/fd/ r,
   owner @{PROC}/@{pid}/mountinfo r,
   owner @{PROC}/@{pid}/mounts r,
-  owner @{PROC}/@{pid}/stat r,
-  owner @{PROC}/@{pid}/task/@{tid}/comm w,
 
   /dev/rfkill r,  # sending via Bluetooth
-  /dev/tty r,
 
   profile gpg {
     include <abstractions/base>

@@ -7,9 +7,8 @@ abi <abi/5.0>,
 include <tunables/global>
 
 @{exec_path} = @{bin}/plasma-browser-integration-host
-profile plasma-browser-integration-host @{exec_path} {
+profile plasma-browser-integration-host @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   include <abstractions/base>
-  include <abstractions/bus-session>
   include <abstractions/graphics>
   include <abstractions/kde-strict>
   include <abstractions/nameservice-strict>
@@ -24,9 +23,15 @@ profile plasma-browser-integration-host @{exec_path} {
   @{exec_path} mr,
 
   /usr/share/kservices{5,6}/{,**} r,
+  /usr/share/kf6/purpose/{,*} r,
 
   /etc/xdg/menus/* r,
   /etc/xdg/taskmanagerrulesrc r,
+
+  @{bin}/ r,
+
+  owner @{user_cache_dirs}/Mozilla/{,firefox*.desktop/} w,
+  owner @{user_cache_dirs}/Mozilla/firefox*.desktop/** rwl -> @{user_cache_dirs}/Mozilla/firefox*.desktop/**/#@{int},
 
   owner @{user_config_dirs}/menus/* r,
 
@@ -36,11 +41,12 @@ profile plasma-browser-integration-host @{exec_path} {
   owner @{tmp}/#@{int} rw,
   owner @{tmp}/plasma-browser-integration_artwork_@{rand6}.@{image_ext} rwl -> /tmp/#@{int},
 
+  @{run}/mount/utab r,
+
   owner @{PROC}/@{pid}/cmdline r,
   owner @{PROC}/@{pid}/mountinfo r,
   owner @{PROC}/@{pid}/stat r,
-
-  @{run}/mount/utab r,
+  owner @{PROC}/@{pid}/task/@{tid}/comm rw,
 
   include if exists <local/plasma-browser-integration-host>
 }

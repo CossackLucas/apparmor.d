@@ -1,0 +1,28 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{bin}/plasma-bigscreen-envmanager
+profile plasma-bigscreen-envmanager @{exec_path} {
+  include <abstractions/base>
+  include <abstractions/bus-session>
+  include <abstractions/consoles>
+  include <abstractions/qt>
+
+  @{exec_path} mr,
+
+  owner @{user_config_dirs}/ r,
+  owner @{user_config_dirs}/plasma-bigscreen/ rw,
+  owner @{user_config_dirs}/plasma-bigscreen/* rwlk -> @{user_config_dirs}/plasma-bigscreen/#@{int},
+  owner @{user_share_dirs}/plasmalogin/wayland-session.log w, # file_inherit
+
+  @{PROC}/sys/kernel/random/boot_id r,
+
+  include if exists <local/plasma-bigscreen-envmanager>
+}
+
+# vim:syntax=apparmor
