@@ -14,18 +14,26 @@ profile thunar-volman @{exec_path} flags=(attach_disconnected) {
   include <abstractions/devices-usb-read>
   include <abstractions/disks-read>
   include <abstractions/nameservice-strict>
+  include <abstractions/network/netlink>
   include <abstractions/sys/input>
   include <abstractions/udev/input>
   include <abstractions/xfce>
 
-  network netlink raw,
-
   @{exec_path} mr,
+
+  @{bin}/exo-open          rix,
+  @{bin}/thunar             Px,
+  @{bin}/xfce4-mime-helper rix,
 
   /etc/fstab r,
 
+  /etc/xdg/xfce4/helpers.rc r,
+
+  /usr/share/xfce4/helpers/thunar.desktop r,
+
   / r,
 
+  owner @{PROC}/@{pid}/cgroup r,
   owner @{PROC}/@{pid}/mountinfo r,
 
   include if exists <local/thunar-volman>

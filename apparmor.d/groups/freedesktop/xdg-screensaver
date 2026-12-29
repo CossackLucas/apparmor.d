@@ -24,6 +24,9 @@ profile xdg-screensaver @{exec_path} flags=(complain) {
   @{bin}/ps                   Px,
   @{bin}/hostname             Px,
 
+  owner @{tmp}/tmp.@{rand10} rw,
+  owner @{tmp}/xdg-screensaver-@{user}--@{int}.@{int}{,.lock} w,
+
   profile bus flags=(complain) {
     include <abstractions/base>
     include <abstractions/app/bus>

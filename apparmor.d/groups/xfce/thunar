@@ -9,16 +9,16 @@ include <tunables/global>
 @{exec_path} = @{bin}/thunar
 profile thunar @{exec_path} flags=(attach_disconnected) {
   include <abstractions/base>
-  include <abstractions/bus-session>
   include <abstractions/deny-sensitive-home>
+  include <abstractions/devices-usb-read>
+  include <abstractions/disks-read>
   include <abstractions/fontconfig-cache-read>
   include <abstractions/nameservice-strict>
+  include <abstractions/network/netlink>
   include <abstractions/trash-strict>
   include <abstractions/xfce>
-  include <abstractions/disks-read>
-  include <abstractions/devices-usb-read>
 
-  network netlink raw,
+  ptrace read peer=tumblerd//thumbnailer,
 
   #aa:dbus own bus=session name=org.xfce.Thunar
   #aa:dbus own bus=session name=org.xfce.FileManager
@@ -55,8 +55,10 @@ profile thunar @{exec_path} flags=(attach_disconnected) {
   @{sys}/fs/cgroup/user.slice/user-@{uid}.slice/cpu.max r,
   @{sys}/fs/cgroup/user.slice/user-@{uid}.slice/session-@{word}.scope/cpu.max r,
 
-  owner @{PROC}/@{pid}/mountinfo r,
   owner @{PROC}/@{pid}/cgroup r,
+  owner @{PROC}/@{pid}/cmdline r,
+  owner @{PROC}/@{pid}/environ r,
+  owner @{PROC}/@{pid}/mountinfo r,
 
   # Silence non user's data
   deny @{efi}/{,**} r,

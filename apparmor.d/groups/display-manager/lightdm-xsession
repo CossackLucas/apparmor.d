@@ -15,10 +15,13 @@ profile lightdm-xsession @{exec_path} {
 
   @{exec_path} mr,
 
-  @{sh_path}         rix,
-  @{bin}/cat         rix,
-  @{bin}/tr          rix,
-  @{bin}/tty         rix,
+  @{sh_path} rix,
+
+  @{bin}/cat   rix,
+  @{bin}/find  rix,
+  @{bin}/tr    rix,
+  @{bin}/tty   rix,
+  @{bin}/xargs rix,
 
   @{bin}/dbus-update-activation-environment  rCx -> dbus,
   @{bin}/startxfce4                          rPx,
@@ -27,7 +30,10 @@ profile lightdm-xsession @{exec_path} {
   /etc/X11/xinit/xinitrc.d/{,**} r,
   /etc/debuginfod/{,**} r,
 
+  owner @{HOME}/ r,
   owner @{HOME}/.xsession-errors w,
+
+  owner @{PROC}/@{pid}/fd/ r,
 
   profile systemctl {
     include <abstractions/base>
@@ -40,6 +46,7 @@ profile lightdm-xsession @{exec_path} {
 
   profile dbus {
     include <abstractions/base>
+    include <abstractions/bus-session>
 
     @{bin}/dbus-update-activation-environment mr,
 

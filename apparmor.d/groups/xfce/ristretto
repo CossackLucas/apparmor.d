@@ -9,6 +9,7 @@ include <tunables/global>
 @{exec_path} = @{bin}/ristretto
 profile ristretto @{exec_path} {
   include <abstractions/base>
+  include <abstractions/nameservice-strict>
   include <abstractions/thumbnails-cache-read>
   include <abstractions/trash-strict>
   include <abstractions/user-read-strict>
@@ -24,8 +25,15 @@ profile ristretto @{exec_path} {
   /etc/magic r,
   /etc/timezone r,
 
+  / r,
+
   owner @{user_config_dirs}/ristretto/{,**} rw,
   owner @{user_share_dirs}/ristretto/{,**} rw,
+
+        @{tmp}/ r,
+  owner @{tmp}/Screenshot_*.png w,
+
+  owner @{PROC}/@{pid}/cgroup r,
 
   deny @{user_share_dirs}/gvfs-metadata/* r,
 
