@@ -16,6 +16,7 @@ profile udev-ata_id @{exec_path} {
   @{exec_path} mr,
 
   /etc/udev/udev.conf r,
+  /etc/udev/udev.conf.d/{,*} r,
 
   / r,
 

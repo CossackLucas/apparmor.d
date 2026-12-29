@@ -12,6 +12,8 @@
   /usr/share/X11/{,**} r,
   /usr/share/xkeyboard-config-2/{,**} r,
 
+  owner @{att}@{HOME}/.xsession-errors w, # file_inherit
+
   owner @{run}/flatpak/Xauthority r,
 
   include if exists <abstractions/flatpak/sockets/x11.d>

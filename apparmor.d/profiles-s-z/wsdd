@@ -6,7 +6,8 @@ abi <abi/5.0>,
 
 include <tunables/global>
 
-@{exec_path} = @{bin}/wsdd
+@{exec_path}  = @{sbin}/wsdd
+@{exec_path} += @{bin}/wsdd #aa:lint ignore=sbin
 profile wsdd @{exec_path} flags=(attach_disconnected) {
   include <abstractions/base>
   include <abstractions/nameservice-strict>
@@ -30,9 +31,10 @@ profile wsdd @{exec_path} flags=(attach_disconnected) {
 
   /etc/machine-id r,
 
+  @{sbin}/ r,
+
   owner /var/lib/libuuid/clock.txt rw,
 
-        @{run}/uuidd/request rw,
   owner @{run}/user/@{uid}/wsdd w,
   owner @{run}/user/@{uid}/*/wsdd w,
 

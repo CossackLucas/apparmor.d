@@ -23,6 +23,9 @@ profile :glycin:loaders flags=(attach_disconnected) {
   @{att}/usr/share/gtksourceview-4/{,**} r,
   @{att}/usr/share/gtksourceview-5/{,**} r,
 
+  owner @{user_cache_dirs}/glycin/@{lib}/glycin-loaders/@{d}+/glycin-*/fontconfig/@{hex32}-@{arch}.cache-@{u8}.TMP-@{rand6} w,
+  owner @{user_cache_dirs}/glycin/@{lib}/glycin-loaders/@{d}+/glycin-*/fontconfig/@{hex32}-le{32,64}{,d4}.cache-@{u8}.TMP-@{rand6} w,
+
   include if exists <local/ns/glycin/loaders>
 }
 

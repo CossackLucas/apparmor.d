@@ -181,7 +181,7 @@ profile packagekitd @{exec_path} flags=(attach_disconnected) {
     owner /var/tmp/zypp.*/*/** rwlk -> /var/tmp/zypp.*/*/**,
 
     owner @{run}/user/@{uid}/gnupg/ r,
-    owner @{run}/user/@{uid}/gnupg/ rwlk -> @{run}/user/@{uid}/gnupg/**,
+    owner @{run}/user/@{uid}/gnupg/** rwlk -> @{run}/user/@{uid}/gnupg/**,
 
     owner @{PROC}/@{pid}/fd/ r,
     owner @{PROC}/@{pid}/task/@{tid}/comm rw,

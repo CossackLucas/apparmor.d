@@ -26,7 +26,13 @@ profile findmnt @{exec_path} flags=(attach_disconnected,complain) {
   /*/*/ r,
   /*/*/*/ r,
 
+  @{run}/sdbootutil/lock w, # file_inherit
+
   @{PROC}/@{pids}/mountinfo r,
+
+  # file_inherit
+  /var/tmp/dracut.@{rand6}/systemd-cat w,
+  /var/tmp/dracut.@{rand6}@{w}/systemd-cat w,
 
   include if exists <local/findmnt>
 }

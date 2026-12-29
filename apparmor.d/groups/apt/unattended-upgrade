@@ -34,6 +34,7 @@ profile unattended-upgrade @{exec_path} flags=(attach_disconnected) {
   network inet6 dgram,
   network netlink raw,
 
+  signal receive set=term peer=unattended-upgrade-shutdown,
   signal send peer=apt-methods-http,
 
   unix type=stream addr=@@{udbus}/bus/unattended-upgr/system,

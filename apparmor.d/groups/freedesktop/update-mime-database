@@ -25,9 +25,9 @@ profile update-mime-database @{exec_path} flags=(attach_disconnected) {
 
   owner /dev/pts/@{u16} rw,
 
-  # Inherit silencer
-  deny network inet6 stream,
-  deny network inet stream,
+  # Inherit Silencer
+  deny network tcp,
+  deny /dev/dri/renderD@{int} rw,
 
   include if exists <local/update-mime-database>
 }

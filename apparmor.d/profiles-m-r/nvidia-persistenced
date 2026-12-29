@@ -16,6 +16,14 @@ profile nvidia-persistenced @{exec_path} {
   capability setgid,
   capability setuid,
 
+  network create inet stream, # failed af match
+  network bind inet6 stream, # failed af match
+  network connect inet6 stream, # failed af match
+  network create inet6 stream, # failed af match
+  network getattr inet6 stream, # failed af match
+  network getopt inet6 stream, # failed af match
+  network setopt inet6 stream, # failed af match
+
   @{exec_path} mr,
 
   /etc/netconfig r,

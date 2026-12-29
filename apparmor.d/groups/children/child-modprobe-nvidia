@@ -32,6 +32,8 @@ profile child-modprobe-nvidia flags=(attach_disconnected) {
 
   @{bin}/kmod Cx -> kmod,
 
+  @{run}/nvidia-persistenced/nvidia-persistenced.pid rw, # file_inherit
+
   @{sys}/bus/pci/devices/ r,
   @{sys}/devices/@{pci}/config r,
 

@@ -33,6 +33,8 @@ profile systemd-hostnamed @{exec_path} flags=(attach_disconnected) {
   /etc/machine-info rw,
   /etc/os-release r,
 
+  /var/ r,
+
   @{run}/systemd/default-hostname rw,
   @{run}/udev/data/+dmi:* r,              # for motherboard info
 

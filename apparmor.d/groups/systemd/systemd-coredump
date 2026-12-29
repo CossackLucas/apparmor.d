@@ -50,8 +50,8 @@ profile systemd-coredump @{exec_path} flags=(attach_disconnected,mediate_deleted
 
   # Steam related crashes
         @{user_games_dirs}/steamapps/common/*/files/lib/wine/@{arch}-unix/* r,
-  owner @{user_share_dirs}/Steam/ubuntu@{int2}_{32,64}/steam r,
-  owner @{HOME}/.steam/debian-installation/ubuntu@{int2}_{32,64}/steam r,
+  owner @{steam_share_dirs}/steamapps/common/*/files/lib/wine/@{arch}-unix/* r,
+  owner @{steam_share_dirs}/ubuntu@{int2}_{32,64}/steam r,
 
   /var/lib/systemd/coredump/{,**} rwl,
 
@@ -73,8 +73,11 @@ profile systemd-coredump @{exec_path} flags=(attach_disconnected,mediate_deleted
         @{PROC}/@{pids}/maps r,
         @{PROC}/@{pids}/mountinfo r,
         @{PROC}/@{pids}/ns/ r,
+        @{PROC}/@{pids}/oom_score_adj w,
         @{PROC}/@{pids}/stat r,
         @{PROC}/@{pids}/status r,
+        @{PROC}/@{pids}/task/ r,
+        @{PROC}/@{pids}/task/@{tid}/stat r,
         @{PROC}/sys/kernel/core_pattern w,
   owner @{PROC}/@{pid}/setgroups r,
 

@@ -68,6 +68,8 @@ profile update-ca-certificates @{exec_path} {
         /tmp/ r,
   owner @{tmp}/ca-certificates{,.crt}.tmp.* rw,
 
+  @{PROC}/@{pid}/cgroup r,
+
   include if exists <local/update-ca-certificates>
 }
 

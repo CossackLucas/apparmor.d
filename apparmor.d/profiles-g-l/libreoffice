@@ -29,6 +29,8 @@ profile libreoffice @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   include <abstractions/screen-inhibit>
   include <abstractions/session-manager>
   include <abstractions/ssl_certs>
+  include <abstractions/thumbnails-cache-write>
+  include <abstractions/udev/sd>
   include <abstractions/user-read-strict>
   include <abstractions/user-write-strict>
 
@@ -80,6 +82,9 @@ profile libreoffice @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   @{lib}/libreoffice/share/uno_packages/cache/stamp.sys w,
   @{lib}/libreoffice/program/{,**/}__pycache__/ w,
   @{lib}/libreoffice/share/extensions/{,**/}__pycache__/ w,
+  
+  owner @{lib}/libreoffice/share/config/*.klm w,
+  owner @{lib}/libreoffice/share/gallery/*.klm w,
 
   /usr/share/hyphen/{,**} r,
   /usr/share/libexttextcat/{,**} r,
@@ -131,6 +136,7 @@ profile libreoffice @{exec_path} flags=(attach_disconnected,mediate_deleted) {
   owner @{tmp}/OSL_PIPE_@{uid}_SingleOfficeIPC_@{hex} rw,
   owner @{tmp}/pid-@{pid}/** r,
 
+        @{run}/mount/utab r,
   owner @{run}/user/@{uid}/#@{int} rw,
   owner @{run}/user/@{uid}/soffice.*.socket rwl -> @{run}/user/@{uid}/#@{int},
   owner @{run}/user/@{uid}/gvfsd/socket-@{rand8} rw,

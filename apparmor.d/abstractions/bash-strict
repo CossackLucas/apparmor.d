@@ -29,6 +29,7 @@
   owner @{HOME}/.bash_aliases r,
   owner @{HOME}/.bash_complete r,
   owner @{HOME}/.bash_history rw,
+  owner @{HOME}/.bash_history-@{int}.tmp rw,
   owner @{HOME}/.bash_profile r,
   owner @{HOME}/.bashrc r,
   owner @{HOME}/.i18n r,
