@@ -14,6 +14,9 @@ profile aa-install @{exec_path} {
 
   capability dac_read_search,
 
+  #aa:only pacman
+  audit signal receive set=winch peer=*//sudo, # required by aur helpers
+
   @{exec_path} mr,
 
   @{bin}/journalctl        Px -> child-journalctl-read,
@@ -37,6 +40,8 @@ profile aa-install @{exec_path} {
   /**/ r,
 
   owner /tmp/aa-install@{int}/{,**} rw,
+
+  @{sys}/fs/cgroup/user.slice/user-@{uid}.slice/user@@{uid}.service/app.slice/app-*@@{hex32}.service/cpu.max r,
 
   profile systemctl {
     include <abstractions/base>
