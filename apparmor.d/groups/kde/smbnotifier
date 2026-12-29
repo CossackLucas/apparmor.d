@@ -25,7 +25,8 @@ profile smbnotifier @{exec_path} {
   /etc/krb5.conf.d/{,**} r,
   /etc/samba/smb.conf r,
 
-  /var/cache/samba/ r,
+        /var/cache/samba/ r,
+  owner /var/cache/samba/gencache.tdb w,
 
   / r,
 

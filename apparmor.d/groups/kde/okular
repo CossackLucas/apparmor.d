@@ -14,16 +14,28 @@ profile okular @{exec_path} flags=(mediate_deleted) {
   include <abstractions/base>
   include <abstractions/audio-client>
   include <abstractions/common/kde>
+  include <abstractions/deny-home-dotfiles>
   include <abstractions/devices-usb>
   include <abstractions/kde-export-settings>
   include <abstractions/nameservice-strict>
   include <abstractions/network/netlink>
+  include <abstractions/network/lo/tcp> # printing
   include <abstractions/network/out/ipp>
   include <abstractions/ssl_certs>
   include <abstractions/sys/dmi>
   include <abstractions/user-download-strict>
   include <abstractions/user-read-strict>
   include <abstractions/user-write-strict>
+
+  if "kde" in @{DE} {
+    include <abstractions/kde-file-dialog>
+  }
+
+  if "gnome" in @{DE} {
+    include <abstractions/gnome-file-dialog>
+  } 
+  
+  audit network udp,
 
   ptrace read peer=@{p_systemd},
 
@@ -34,10 +46,12 @@ profile okular @{exec_path} flags=(mediate_deleted) {
 
   @{exec_path} mr,
 
-  @{bin}/testparm          rix,
-  @{bin}/net               rix,
+  @{bin}/baloo_filemetadata_temp_extractor rix,
+
+  @{bin}/net               rPx,
   @{bin}/ps2pdf            rPUx,
   @{bin}/speech-dispatcher rPx,
+  @{bin}/testparm          rPx,
 
   @{bin}/gpg{,2}  rCx -> gpg,
   @{bin}/gpgconf  rCx -> gpg,
@@ -56,11 +70,7 @@ profile okular @{exec_path} flags=(mediate_deleted) {
   /etc/exports r,
   /etc/fstab r,
   /etc/xdg/dolphinrc r,
-  @{etc_ro}/krb5.conf r,
-  @{etc_ro}/krb5.conf.d/{,**} r,
   @{etc_ro}/vdpau_wrapper.cfg r,
-
-  owner /var/cache/samba/ w,
 
   / r,
   @{bin}/ r,
@@ -70,6 +80,7 @@ profile okular @{exec_path} flags=(mediate_deleted) {
 
   /var/tmp/ r,
 
+  owner @{user_config_dirs}/baloofileinformationrc r,
   owner @{user_config_dirs}/kbookmarkrc r,
   owner @{user_config_dirs}/KDE/*.conf r,
   owner @{user_config_dirs}/kioslaverc r,
@@ -92,6 +103,7 @@ profile okular @{exec_path} flags=(mediate_deleted) {
   owner @{user_config_dirs}/mozilla/firefox/*/pkcs11.txt rw,
   owner @{user_config_dirs}/mozilla/firefox/*/{cert9,key4}.db-journal rw,
 
+  owner @{user_share_dirs}/recently-used.xbel l -> @{user_share_dirs}/#@{int},
   owner @{user_share_dirs}/user-places.xbel r,
   # Needed to read krunner addons' documentation
   owner @{user_share_dirs}/krunner-sources/** r,
