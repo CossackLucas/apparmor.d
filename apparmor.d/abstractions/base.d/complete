@@ -34,6 +34,7 @@
   signal receive set=(cont,term,kill,stop) peer=login,
   signal receive set=(cont,term,kill,stop) peer=systemd-shutdown,
   signal receive set=(cont,term,kill,stop) peer=xinit,
+  signal receive set=(kill,term)           peer=cosmic-session,
 
   #aa:only pacman
   # Sudo child profile of the AUR helpers can send signal to any profile used by hooks

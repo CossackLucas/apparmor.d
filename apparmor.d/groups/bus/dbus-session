@@ -41,6 +41,7 @@ profile dbus-session flags=(attach_disconnected) {
   unix (send receive) type=seqpacket peer=(label=fbwrap),
   unix (send receive) type=seqpacket peer=(label=flatpak.*),
   unix (send receive) type=stream    peer=(label=flatpak.*),
+  unix (send receive) type=stream    peer=(label=cosmic-comp),
   unix (send receive) type=stream    peer=(label=gnome-shell),
 
   #aa:dbus own bus=session name=org.freedesktop.DBus path=/{,org/freedesktop/{dBus,DBus,dbus}}

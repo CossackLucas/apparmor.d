@@ -42,6 +42,11 @@ profile systemd-logind @{exec_path} flags=(attach_disconnected,mediate_deleted) 
        member=Introspect
        peer=(label=ksmserver-logout-greeter),
 
+  dbus receive bus=system path=/org/freedesktop/login1
+       interface=org.freedesktop.DBus.Peer
+       member=Ping
+       peer=(name=@{busname}, label="{cosmic-comp,cosmic-greeter}"),
+
   @{exec_path} mr,
 
   @{etc_ro}/login.defs r,

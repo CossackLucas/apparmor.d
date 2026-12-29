@@ -16,6 +16,7 @@ profile xkbcomp @{exec_path} flags=(attach_disconnected) {
 
   unix (accept send receive) type=stream addr=@/tmp/.X11-unix/X@{xdisplay},
 
+  unix (send receive) type=stream addr=none peer=(label=cosmic-comp),
   unix (send receive) type=stream addr=none peer=(label=hyprland),
   unix (send,receive) type=stream addr=none peer=(label=gnome-shell),
   unix (send,receive) type=stream addr=none peer=(label=kwin_wayland),

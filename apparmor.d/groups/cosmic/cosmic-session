@@ -1,0 +1,51 @@
+# apparmor.d - Full set of apparmor profiles
+# Copyright (C) 2026 Łukasz Kozak <lakis.kozak@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-only
+
+abi <abi/5.0>,
+
+include <tunables/global>
+
+@{exec_path} = @{bin}/cosmic-session
+profile cosmic-session @{exec_path} flags=(attach_disconnected) {
+  include <abstractions/base>
+  include <abstractions/bus-session>
+  include <abstractions/bus-system>
+  include <abstractions/screen-inhibit>
+
+  signal send set=(kill term),
+
+  unix (send receive) type=stream addr=none,
+
+  @{exec_path} mr,
+
+  @{bin}/cosmic-app-library     Px,
+  @{bin}/cosmic-bg              Px,
+  @{bin}/cosmic-comp            Px,
+  @{bin}/cosmic-files-applet    Px,
+  @{bin}/cosmic-greeter         Px,
+  @{bin}/cosmic-idle            Px,
+  @{bin}/cosmic-launcher        Px,
+  @{bin}/cosmic-notifications   Px,
+  @{bin}/cosmic-osd             Px,
+  @{bin}/cosmic-osk             Px,
+  @{bin}/cosmic-panel           Px,
+  @{bin}/cosmic-settings-daemon Px,
+  @{bin}/cosmic-workspaces      Px,
+  @{bin}/systemctl              Cx -> systemctl,
+
+  @{att}/run/systemd/inhibit/@{int}.ref rw,
+
+  /dev/tty@{u8} rw,
+
+  profile systemctl flags=(attach_disconnected) {
+    include <abstractions/base>
+    include <abstractions/app/systemctl>
+
+    include if exists <local/cosmic-session_systemctl>
+  }
+
+  include if exists <local/cosmic-session>
+}
+
+# vim:syntax=apparmor
